@@ -10,7 +10,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const PBXPROJ = path.join(__dirname, '..', '..', 'Application', 'Dopamine.xcodeproj', 'project.pbxproj');
+const ROOT = path.join(__dirname, '..', '..');
+const PBXPROJ = path.join(ROOT, 'Application', 'Dopamine.xcodeproj', 'project.pbxproj');
 const source = fs.readFileSync(PBXPROJ, 'utf8');
 
 function section(beginMarker, endMarker) {
@@ -96,6 +97,28 @@ check(!/DODesignSystem|DOLiquidGlassView|DOSnowEffectView|DOTetEffectView/.test(
 const sourcesInPhase = DOPAMINE_SOURCES.match(/[0-9A-F]{24} \/\* .* in Sources \*\//g) || [];
 const sourceDupes = sourcesInPhase.filter((v, i, a) => a.indexOf(v) !== i);
 check(sourceDupes.length === 0, `No duplicate Sources entries (found ${sourceDupes.length})`);
+
+// Asset catalog files and the build workflow must stay usable.
+const ASSETS = path.join(ROOT, 'Application', 'Dopamine', 'Assets.xcassets');
+const SEASONAL_IMAGES = [
+    ['WeloveJB_Normal.imageset', 'welovejbnormal.png'],
+    ['WeloveJB_Christmas.imageset', 'welovejbchristmas.png'],
+    ['WeloveJB_Tet.imageset', 'welovejbtet.png'],
+];
+for (const [set, file] of SEASONAL_IMAGES) {
+    check(fs.existsSync(path.join(ASSETS, set, file)), `${set}/${file} exists (asset catalog image is present)`);
+}
+const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'main.yml');
+const workflow = fs.readFileSync(WORKFLOW, 'utf8');
+check(!/repository:\s*roothide\/Dopamine-roothide/.test(workflow),
+    'Build workflow checks out the current repository, not the upstream repository');
+check(workflow.includes('gmake') && workflow.includes('NIGHTLY=1'),
+    'Build workflow runs the repository Makefile build (gmake NIGHTLY=1)');
+for (const dep of ['BaseBin/ChOma', 'BaseBin/XPF', 'BaseBin/opainject', 'BaseBin/_external/modules/litehook']) {
+    check(workflow.includes(dep), `Build workflow checks out build dependency ${dep}`);
+}
+check(/lipo -archs/.test(workflow) && workflow.includes('arm64e'),
+    'Build workflow verifies built binary architectures (arm64, arm64e) from lipo output');
 
 console.log(`\nSummary: ${failed === 0 ? 'all checks passed' : failed + ' check(s) failed'}`);
 process.exit(failed === 0 ? 0 : 1);

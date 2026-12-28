@@ -1,4 +1,4 @@
-name: "*** build ipa/tipa file ***"
+name: "Build WeLoveJB ipa/tipa"
 
 on:
   push:
@@ -17,6 +17,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-latest
@@ -27,10 +30,27 @@ jobs:
           xcode-version: latest-stable
 
       - name: Checkout
-        uses: actions/checkout@main
+        uses: actions/checkout@v4
         with:
-            repository: roothide/Dopamine-roothide
-            submodules: recursive
+          fetch-depth: 0
+
+      # The build dependencies are declared in .gitmodules but are not stored
+      # as gitlinks in this repository. Check out the same pinned revisions that
+      # the upstream Dopamine-roothide 3.x branch uses.
+      - name: Check out pinned build dependencies
+        run: |
+          set -euo pipefail
+          checkout_dep() {
+            url="$1"
+            ref="$2"
+            dir="$3"
+            git clone --no-checkout "$url" "$dir"
+            git -C "$dir" checkout "$ref"
+          }
+          checkout_dep https://github.com/opa334/ChOma.git 7dccded6bc17081c08f5f5cdbd7a4b051543a825 BaseBin/ChOma
+          checkout_dep https://github.com/opa334/XPF.git 9e12b8faa7444f6fe7f699aec6b6c96d151455d3 BaseBin/XPF
+          checkout_dep https://github.com/opa334/opainject.git 0068566501f3ddd04830f1ef0f1b74a8d1512281 BaseBin/opainject
+          checkout_dep https://github.com/opa334/litehook.git 4f062946a964575694878130acecb7c990baba38 BaseBin/_external/modules/litehook
 
       - name: Install Procursus
         uses: dhinakg/procursus-action@main
@@ -40,22 +60,22 @@ jobs:
       - name: Install better GNU Make
         run: |
           brew install make
-          echo "PATH=$(brew --prefix make)/libexec/gnubin:$PATH" >> $GITHUB_ENV
+          echo "PATH=$(brew --prefix make)/libexec/gnubin:$PATH" >> "$GITHUB_ENV"
 
       - name: Install THEOS
         run: |
           set -x
           export BASEDIR="$(pwd)"
           export THEOS="${BASEDIR}/theos"
-          mkdir -p $THEOS
+          mkdir -p "$THEOS"
           curl -fsSL https://raw.githubusercontent.com/roothide/theos/master/bin/install-theos >> install-theos.sh
           gsed -E "/^\s*get_theos\s*$/,+1 s/^(\s*)(get_sdks)\s*$/\1mkdir -p \${THEOS}\/sdks\n\1touch \${THEOS}\/sdks\/sdk\n\1\2/g" -i install-theos.sh
           bash install-theos.sh
-          curl -L https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz --output $THEOS/sdks/iPhoneOS16.5.sdk.tar.xz
-          gunzip $THEOS/sdks/iPhoneOS16.5.sdk.tar.xz
-          tar -xf $THEOS/sdks/iPhoneOS16.5.sdk.tar -C $THEOS/sdks
-          rm $THEOS/sdks/iPhoneOS16.5.sdk.tar
-          cd $BASEDIR
+          curl -L https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz --output "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+          gunzip "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+          tar -xf "$THEOS/sdks/iPhoneOS16.5.sdk.tar" -C "$THEOS/sdks"
+          rm "$THEOS/sdks/iPhoneOS16.5.sdk.tar"
+          cd "$BASEDIR"
 
       - name: Build and Install trustcache
         run: |
@@ -73,41 +93,80 @@ jobs:
           T2=$(TZ=UTC-2 date +'%Y%m%d_%H%M%S')
           TS=$(date -j -f "%Y%m%d_%H%M%S" "${T2}" +%s)
           SHASH=$(git rev-parse --short HEAD)
-          echo "ctime=${T2}" >> $GITHUB_ENV
-          echo "ctimestamp=${TS}" >> $GITHUB_ENV
-          echo "shorthash=${SHASH}" >> $GITHUB_ENV
+          echo "ctime=${T2}" >> "$GITHUB_ENV"
+          echo "ctimestamp=${TS}" >> "$GITHUB_ENV"
+          echo "shorthash=${SHASH}" >> "$GITHUB_ENV"
 
       - name: Install libarchive
         run: |
           brew install libarchive
 
-      - name: Build
+      - name: Record build environment
         run: |
           set -x
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun --sdk iphoneos --show-sdk-version
+          clang --version
+
+      - name: Build
+        run: |
+          set -x -o pipefail
           export BASEDIR="$(pwd)"
           export THEOS="${BASEDIR}/theos"
-          plutil -insert items.4 -xml "<dict><key>cell</key><string>PSGroupCell</string><key>label</key><string>BUILDER</string></dict>" ./Application/Dopamine/UI/Settings/Credits.plist
-          plutil -insert items.5 -xml "<dict><key>cell</key><string>PSGroupCell</string><key>headerCellClass</key><string>DOCreditsCell</string><key>names</key><array><dict><key>name</key><string>${{ github.actor }}</string><key>link</key><string>https://github.com/${{ github.repository }}</string></dict></array></dict>" ./Application/Dopamine/UI/Settings/Credits.plist
-          gmake -j$(sysctl -n hw.logicalcpu) NIGHTLY=1
+          gmake -j$(sysctl -n hw.logicalcpu) NIGHTLY=1 2>&1 | tee build.log
           APP_VERSION="$(cat ./BaseBin/_external/basebin/.version)-$(cat ./BaseBin/_external/basebin/.version-roothide)"
           VERSION="(${APP_VERSION}-$(git rev-parse --short HEAD))-$(TZ=UTC git show -s --date=format-local:'%Y.%m.%d-%Z-%H.%M.%S' --format='%cd' HEAD)"
-          mv "./Application/Dopamine-roothide-${APP_VERSION}.ipa"  "./Application/roothide-Dopamine-${VERSION}.ipa"
-          mv "./Application/Dopamine-roothide-${APP_VERSION}.tipa" "./Application/roothide-Dopamine-${VERSION}.tipa"
-          echo "version=${VERSION}" >> $GITHUB_ENV
+          mv "./Application/Dopamine-roothide-${APP_VERSION}.ipa" "./Application/WeLoveJB-${VERSION}.ipa"
+          mv "./Application/Dopamine-roothide-${APP_VERSION}.tipa" "./Application/WeLoveJB-${VERSION}.tipa"
+          echo "version=${VERSION}" >> "$GITHUB_ENV"
 
-      - name: Upload Artifact
-        id: dopamine-latest-upload
-        uses: actions/upload-artifact@main
-        with:
-          name: Dopamine
-          path: |
-            ${{ github.workspace }}/Application/roothide-Dopamine-${{ env.version }}.ipa
-          archive: false
+      - name: Verify architectures
+        run: |
+          set -euo pipefail
+          APP_BIN="Application/build/Build/Products/Debug-iphoneos/Dopamine.app/Dopamine"
+          if [ ! -f "$APP_BIN" ]; then
+            echo "::error::Built app binary not found: ${APP_BIN}"
+            exit 1
+          fi
+          APP_ARCHS="$(lipo -archs "$APP_BIN")"
+          echo "Dopamine app binary architectures: ${APP_ARCHS}"
+          for arch in arm64 arm64e; do
+            if ! echo " ${APP_ARCHS} " | grep -q " ${arch} "; then
+              echo "::error::Dopamine app binary is missing required architecture: ${arch} (found: ${APP_ARCHS})"
+              exit 1
+            fi
+          done
+          for lib in libjailbreak.dylib libroothider.dylib libchoma.dylib libxpf.dylib; do
+            LIB_PATH="BaseBin/.build/${lib}"
+            if [ ! -f "$LIB_PATH" ]; then
+              echo "::error::Built basebin library not found: ${LIB_PATH}"
+              exit 1
+            fi
+            LIB_ARCHS="$(lipo -archs "$LIB_PATH")"
+            echo "${lib} architectures: ${LIB_ARCHS}"
+          done
 
-      - name: Upload Artifact(TIPA)
-        id: dopamine-latest-upload-tipa
-        uses: actions/upload-artifact@main
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          path: |
-            ${{ github.workspace }}/Application/roothide-Dopamine-${{ env.version }}.tipa
-          archive: false
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - name: Upload Artifact (IPA)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeLoveJB-${{ env.version }}-IPA
+          path: ${{ github.workspace }}/Application/WeLoveJB-${{ env.version }}.ipa
+          if-no-files-found: error
+
+      - name: Upload Artifact (TIPA)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeLoveJB-${{ env.version }}-TIPA
+          path: ${{ github.workspace }}/Application/WeLoveJB-${{ env.version }}.tipa
+          if-no-files-found: error

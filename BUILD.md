@@ -1,7 +1,7 @@
 
-# How To Build Your Own Dopamine ipa/tipa on github action
+# How To Build Your Own WeLoveJB ipa/tipa on github action
 
-fork this repo then goto tab [Actions] -> [All Workflows] -> [build ipa/tipa file] -> [Run Workflow] to build tipa file.
+Push this repository to GitHub, then go to [Actions] -> [All Workflows] -> [Build WeLoveJB ipa/tipa] -> [Run Workflow] to build the ipa/tipa files.
 
 - step 1: Login your github account and fork this project
 

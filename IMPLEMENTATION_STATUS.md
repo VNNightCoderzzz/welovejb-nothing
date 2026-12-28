@@ -1,6 +1,6 @@
 # IMPLEMENTATION_STATUS.md
 
-## Current Phase: PHASE 13 — PERFORMANCE & STABILITY (source + static tests complete; Xcode build not available on Windows)
+## Current Phase: PHASE 14 — BUILD & TEST (workflow fixed and static tests pass; Objective-C build not run on this Windows host, no remote)
 
 ## Progress Summary
 - [x] PHASE 0 — PROJECT AUDIT
@@ -19,7 +19,7 @@
 - [x] PHASE 11 — SETTINGS REDESIGN (Static tests pass; Xcode build not available on Windows)
 - [x] PHASE 12 — RESPONSIVE UI & ACCESSIBILITY (Static tests pass; Xcode build not available on Windows)
 - [x] PHASE 13 — PERFORMANCE & STABILITY (Static tests pass; Xcode build not available on Windows)
-- [ ] PHASE 14 — BUILD & TEST
+- [x] PHASE 14 — BUILD & TEST (Blocked: no Xcode/iOS SDK and no Git remote on this Windows host; workflow fixed, compile/link/runtime not run)
 - [ ] PHASE 15 — FINAL REPORT
 
 ## Phase 6 Correction — Tet Date Range (2026-12-27)
@@ -701,3 +701,88 @@ All Objective-C code from Phases 2-9 (modified files from `git diff --name-only 
 
 ### Next phase
 - Phase 14 (Build & Test) can begin after this phase is reviewed. Phase 14 was not started.
+
+
+## Phase 14 — Build & Test (2026-12-28)
+
+### Recovery and checkpoint
+- Read the complete `IMPLEMENTATION_STATUS.md`, checked branch `master` at `21dc278`, the 87 changed tracked files, and untracked `DOGlassInfoCell.h/.m` and `Tools/`.
+- Found a real blocker: the three WeLoveJB asset catalog PNG files (`Assets.xcassets/WeloveJB_*/welovejb*.png`) and their `Resources/`, `Assets/`, and root copies were deleted in the working tree. All 12 deleted files had identical HEAD blobs. Restored all 12 tracked files so the asset catalog `Contents.json` references resolve.
+- Checked the diff against the expected phases, scanned for secrets/keys/signing credentials (none found), and confirmed protected folders (`Application/Dopamine/Jailbreak`, `Application/Dopamine/Exploits`, `BaseBin`) have no diff.
+- Created checkpoint commit `cd43306` ("Checkpoint Phases 2-13 UI redesign work before Phase 14 build"; 91 files changed, +6856/-406). It includes all Phase 2-13 source, `DOGlassInfoCell.h/.m`, `Tools/`, and the restored images. No history was rewritten; no remote exists in this repository.
+- Updated git-based test checks to compare against the initial commit instead of the working tree, so the checks still run on a clean checkout after commits.
+
+### Repository and build configuration discovered
+- Top-level `Makefile` runs `make -C BaseBin`, `make -C Packages`, `make -C Application`.
+- `Application/Makefile` runs `xcodebuild -scheme Dopamine -derivedDataPath build -destination 'generic/platform=iOS' CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO` (with `NIGHTLY=1` it adds `GCC_PREPROCESSOR_DEFINITIONS='NIGHTLY=1 COMMIT_HASH=...'`), then ad-hoc signs with `ldid`, packages `Application/Dopamine-roothide-<version>.ipa` and `.tipa`, and keeps the existing deployment target and architectures. There is no shared `.xcscheme` file; `Dopamine` is the Xcode target/scheme in `Application/Dopamine.xcodeproj`.
+- App and exploit targets keep `IPHONEOS_DEPLOYMENT_TARGET = 15.0`; only the separate `momentarius` target keeps `26.1`. `TARGETED_DEVICE_FAMILY = "1,2"`. The app project has no `ARCHS`/`VALID_ARCHS` override; BaseBin Makefiles use `-arch arm64 -arch arm64e` (palera1n uses `arm64` only).
+- `.gitmodules` lists `BaseBin/ChOma`, `BaseBin/XPF`, `BaseBin/opainject`, `BaseBin/_external/modules/litehook`, and a stale kfd path. The four directories are empty and are not gitlinks in the index, so a plain checkout leaves them empty and the build cannot find them. kfd source is already present at `Application/Dopamine/Exploits/kfd/Exploit/libkfd`.
+
+### GitHub Actions workflow changes (`.github/workflows/main.yml`)
+- Checkout now uses `actions/checkout@v4` (`fetch-depth: 0`) on the current repository. Removed `repository: roothide/Dopamine-roothide`.
+- Added a `Check out pinned build dependencies` step that clones the upstream 3.x pinned commits into the expected paths: ChOma `7dccded6bc17081c08f5f5cdbd7a4b051543a825`, XPF `9e12b8faa7444f6fe7f699aec6b6c96d151455d3`, opainject `0068566501f3ddd04830f1ef0f1b74a8d1512281`, litehook `4f062946a964575694878130acecb7c990baba38`. Each commit exists (GitHub API returned HTTP 200).
+- Kept `macos-latest`, `latest-stable` Xcode, Procursus (`ldid`, make tools), GNU make, Theos with `iPhoneOS16.5.sdk`, trustcache, and libarchive. The pipeline prints `xcodebuild -version`, iOS SDK path/version, and `clang --version` for the build log.
+- Removed the two fixed-index `plutil -insert items.4/items.5` commands that edited `Credits.plist`; the current Credits plist has a different layout, so those indices are not valid for adding the builder credit.
+- Build step runs `gmake -j$(sysctl -n hw.logicalcpu) NIGHTLY=1 2>&1 | tee build.log` with `pipefail`; compiler/linker errors fail the job and the full log is saved and uploaded as the `build-log` artifact (always).
+- Added an architecture step that reads actual `lipo -archs` output: it fails if the built `Dopamine` app binary lacks `arm64` or `arm64e`, and prints architectures for `libjailbreak.dylib`, `libroothider.dylib`, `libchoma.dylib`, `libxpf.dylib`.
+- On success, uploads `Application/WeLoveJB-<version>.ipa` and `.tipa` (renamed from the repository Makefile output `Dopamine-roothide-<version>.*`). Workflow YAML parses successfully. It has not been run because this repository has no Git remote.
+
+### Build attempt on this host
+- Host environment: Windows (MINGW64_NT-10.0-26300), Node available, no Xcode, no clang, no iOS SDK.
+- Exact command attempted: `cd Application && xcodebuild -scheme Dopamine -derivedDataPath build -destination 'generic/platform=iOS' CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO build`
+- Result: `/usr/bin/bash: line 1: xcodebuild: command not found` (exit 127). `clang --version` also returned `clang: command not found`.
+- Xcode version / SDK version: not available on this host; the workflow records these on a macOS runner.
+- Compilation result: not run. No Objective-C file was compiled, so no compile errors were found or reported.
+- Linker result: not run. No link errors were found or reported.
+- Build artifacts: none produced locally. On a successful workflow run the artifacts are `WeLoveJB-<version>-IPA`, `WeLoveJB-<version>-TIPA`, and `build-log` in the workflow run's artifacts; local build output paths are `Application/build/Build/Products/Debug-iphoneos/Dopamine.app` and `Application/WeLoveJB-<version>.ipa/.tipa`.
+- Architecture verification: not verified from compiler/linker output. `arm64` and `arm64e` are only intended by project defaults and Makefile flags. The workflow's `lipo -archs` step will report the real result or fail if the app binary misses either architecture (for example if the runner's Xcode builds arm64 only).
+- GitHub Actions run: not started (no remote configured).
+
+### Functional static test audit
+All existing static tests pass after the checkpoint and test-baseline update:
+- `Tools/tests/test_animation_complete.js`: 43 passed, 0 failed — loading/progress, seasonal effect start/stop, animation preferences, Reduce Motion.
+- `Tools/tests/test_animation_engine.js`: 27 passed, 0 failed — spring helper, press feedback, modal transitions.
+- `Tools/tests/test_ios_compatibility.js`: 55 passed, 0 failed — deployment target, iOS 15-safe APIs, availability guards, protected files.
+- `Tools/tests/test_jailbreak_integration.js`: 44 passed, 0 failed — jailbreak UI callbacks, logs, error paths, package manager selection, device information.
+- `Tools/tests/test_liquid_glass.js`: 34 passed, 0 failed — glass component, seasonal theme keys and colors.
+- `Tools/tests/test_performance_stability.js`: 34 passed, 0 failed — shadow path/size guards, timers, observers, repeat-tap guards.
+- `Tools/tests/test_responsive_accessibility.js`: 65 passed, 0 failed — Dynamic Type, safe areas, VoiceOver metadata, touch targets.
+- `Tools/tests/test_settings_redesign.js`: 132 passed, 0 failed — Auto/manual theme switching, settings persistence, animation/seasonal keys, schedule model, localization, Xcode integration.
+- `Tools/tests/test_tet_checker.js`: 112 passed, 0 failed — Tết range table, inclusive boundaries, Christmas priority.
+- `Tools/tests/test_theme_integration.js`: 55 passed, 0 failed — normal/Christmas/Tết themes, seasonal effects lifecycle, assets.
+- `Tools/tests/verify_branding.js`: 14 passed, 0 failed — WeLoveJB branding and preserved internal names.
+- `Tools/tests/verify_xcode_project.js`: all checks passed — project integration plus new checks for the three seasonal image files, workflow checkout/build/dependency/architecture checks.
+- `node Tools/lunar/compute_tet_ranges.js`: exit 0.
+- `git diff --check`: exit 0.
+- Protected folder diff: empty.
+- These are static source checks and JavaScript mirrors. They do not compile or execute Objective-C.
+
+### Runtime verification
+- Not run. This Windows host has no iOS simulator, no physical iOS device, and no jailbreak device.
+- Separate status: UI tests — not run; simulator tests — not run; physical-device tests — not run; jailbreak-specific tests — not run.
+- Pending on a macOS/iOS environment: launch app, normal/Christmas/Tết themes, Auto/manual theme switching, settings persistence, animation preferences, Reduce Motion, seasonal particles, loading/progress, jailbreak UI flow, package manager picker, device info, VoiceOver, Dynamic Type, iPad layout.
+
+### Release policy
+- No release, tag, beta, IPA, or TIPA was published. The build has not been compiled or tested, so no safe/stable claim is made.
+- If a later workflow run succeeds, it can be published only as a clearly marked beta/pre-release. Release notes must state: build status, tested iOS versions (none yet), tested architectures (from actual `lipo` output), what was actually tested (none on device), known issues, and unverified features.
+
+### Remaining issues and known limitations (not fixed)
+- Objective-C compilation, linking, GitHub Actions run and runtime testing remain unexecuted.
+- Tết date table covers 2023-2030 only.
+- Liquid Glass refraction is a gradient approximation, not a confirmed custom shader.
+- Private API behavior (`keyWindow`, `_displayCornerRadius`, `_frameForViewController:`, `CAFilter`) remains unverified.
+- Dynamic Type and VoiceOver have not been viewed on a device.
+- The 34pt header gap in the expanded jailbreak layout needs visual verification.
+- 24 locales use English fallback for newer keys; `Theme_Auto` is localized only in en/vi.
+- The workflow pins upstream dependency commits manually because submodule gitlinks are missing in this repository snapshot. Upstream may move ahead; the pins must be updated deliberately.
+- The workflow architecture step can fail if the runner's Xcode does not emit an `arm64e` app slice; treat that as a real result, not a reason to weaken the check.
+- No performance or memory measurements were made.
+
+### Files changed in Phase 14
+- `.github/workflows/main.yml` (checkout current repo, pinned dependencies, build logging, architecture check, artifacts)
+- `BUILD.md` (workflow name and push instruction)
+- `Tools/tests/verify_xcode_project.js` (asset file and workflow checks)
+- `Tools/tests/test_ios_compatibility.js`, `Tools/tests/test_jailbreak_integration.js`, `Tools/tests/test_responsive_accessibility.js`, `Tools/tests/test_settings_redesign.js` (initial-commit baselines)
+- Restored tracked images: `Application/Dopamine/Assets.xcassets/WeloveJB_{Normal,Christmas,Tet}.imageset/*.png`, `Application/Dopamine/Resources/welovejb*.png`, `Assets/{Logos,Christmas,Tet}/welovejb*.png`, root `welovejb*.png`
+- `IMPLEMENTATION_STATUS.md`
+- No protected backend files changed. Phase 15 was not started.
