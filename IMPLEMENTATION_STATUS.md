@@ -824,12 +824,23 @@ All existing static tests pass after the checkpoint and test-baseline update:
 - Job log download: HTTP 403 (the endpoint needs an authenticated token; no token is available here). No step log exists because no step started.
 - Objective-C compilation, linking, `.ipa`/`.tipa` creation and `lipo -archs`: not run. No compiler, linker or packaging output was produced for either run.
 
+### CI retry result (run 3)
+- Run 3 was created by pushing documentation commit `ca1877c0a24561eccaa6af4f93b113e0462d1f57` to `origin/master`.
+- Run URL: https://github.com/welovejb/welovejb-roothide/actions/runs/52295491845 (event `push`, branch `master`, head `ca1877c`).
+- Created: `2026-12-28T12:31:18Z`. Completed: `2026-12-28T12:46:20Z` (about 15 minutes in the queue).
+- Run conclusion: `failure`. Job `build` (id `161729148518`, `macos-latest`): `cancelled`, `runner_name` empty, no steps ran.
+- Check-run annotations: `The job was not acquired by Runner of type hosted even after multiple attempts` and `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.`
+- Artifacts for run 3: `total_count = 0`.
+- No compile, link, packaging, `lipo -archs` or runtime result exists for runs 1, 2 or 3.
+- After three identical cancellations, no further retrigger was made from this machine. The CI job can be started again later with `event=push` (any new commit) or with `workflow_dispatch` (needs an authenticated API client or the GitHub web UI).
+
 ### Static tests and checks rerun before CI
 All exit 0 on the pushed tree: `test_animation_complete.js` 43 passed, `test_animation_engine.js` 27 passed, `test_ios_compatibility.js` 55 passed, `test_jailbreak_integration.js` 44 passed, `test_liquid_glass.js` 34 passed, `test_performance_stability.js` 34 passed, `test_responsive_accessibility.js` 65 passed, `test_settings_redesign.js` 132 passed, `test_tet_checker.js` 112 passed, `test_theme_integration.js` 55 passed, `verify_branding.js` 14 passed, `verify_xcode_project.js` all checks passed; `node Tools/lunar/compute_tet_ranges.js` exit 0; `git diff --check` exit 0; protected folders `Application/Dopamine/Jailbreak`, `Application/Dopamine/Exploits`, `BaseBin` unchanged from `21dc278`.
 
 ### Remaining limitations
 - No Objective-C compilation, linking, packaging, architecture check or runtime test has succeeded yet. The build is not verified.
-- The CI job needs a hosted macOS runner to be acquired. Two runs (run 1 and run 2) were cancelled by GitHub for hosted-runner capacity, not by a project error. A macOS runner must become available before any compile evidence can exist.
+- The CI job needs a hosted macOS runner to be acquired. Three runs (runs 1, 2 and 3) were cancelled by GitHub for hosted-runner capacity, not by a project error. A macOS runner must become available before any compile evidence can exist.
+- `IMPLEMENTATION_STATUS.md` was updated with run 3 results after the last push; this local edit is committed but not pushed, because a push would start another 15-minute queue attempt.
 - The local and remote histories are unrelated; pulling or merging `3.x` into `master` (or the reverse) was not attempted and would need a deliberate decision to avoid overwriting remote work.
 - Known project limitations from Phase 14 remain: Tết table 2023-2030 only; Liquid Glass refraction is a gradient approximation; private APIs unverified; Dynamic Type/VoiceOver and the 34pt header gap not viewed on device; 24 locales use English fallback for newer keys.
 - No release, tag or beta was created. Phase 15 was not started.
