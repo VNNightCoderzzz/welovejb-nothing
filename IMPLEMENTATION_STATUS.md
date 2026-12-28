@@ -1,6 +1,6 @@
 # IMPLEMENTATION_STATUS.md
 
-## Current Phase: PHASE 14 — BUILD & TEST (pushed to GitHub; CI run queued but runner not acquired, no compile/link result yet)
+## Current Phase: PHASE 14 — BUILD & TEST (pushed to GitHub; two CI runs cancelled by GitHub because no hosted macOS runner was acquired; no compile/link result yet)
 
 ## Progress Summary
 - [x] PHASE 0 — PROJECT AUDIT
@@ -19,7 +19,7 @@
 - [x] PHASE 11 — SETTINGS REDESIGN (Static tests pass; Xcode build not available on Windows)
 - [x] PHASE 12 — RESPONSIVE UI & ACCESSIBILITY (Static tests pass; Xcode build not available on Windows)
 - [x] PHASE 13 — PERFORMANCE & STABILITY (Static tests pass; Xcode build not available on Windows)
-- [x] PHASE 14 — BUILD & TEST (Pushed to GitHub `master`; first CI run cancelled because no hosted runner was acquired; compile/link/runtime still not verified)
+- [x] PHASE 14 — BUILD & TEST (Pushed to GitHub `master`; CI runs 1 and 2 cancelled because no hosted macOS runner was acquired; compile/link/runtime still not verified)
 - [ ] PHASE 15 — FINAL REPORT
 
 ## Phase 6 Correction — Tet Date Range (2026-12-27)
@@ -814,12 +814,22 @@ All existing static tests pass after the checkpoint and test-baseline update:
 - Build log: none; the job was cancelled before checkout. Log URL: https://github.com/welovejb/welovejb-roothide/actions/runs/52227878515 (no step logs).
 - Warnings/errors: only the hosted-runner acquisition failure above. No source compile or link errors were reported because no build started.
 
+### CI retry result (run 2)
+- Run 2 was created by pushing status commit `ac19dc258cb106142178ce5052a2a9f3a6240fa4` to `origin/master`.
+- Run URL: https://github.com/welovejb/welovejb-roothide/actions/runs/52230279595 (event `push`, branch `master`, head `ac19dc2`).
+- Created: `2026-12-28T05:16:42Z`. Completed: `2026-12-28T05:31:44Z` (about 15 minutes in the queue).
+- Run conclusion: `failure`. Job `build` (id `161516275902`, `macos-latest`): `cancelled`, `runner_name` empty, no steps ran.
+- Check-run annotations (same as run 1): `The job was not acquired by Runner of type hosted even after multiple attempts`, and `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.`
+- Artifacts for run 2: `total_count = 0` (`build-log`, `WeLoveJB-*-IPA`, `WeLoveJB-*-TIPA` were not produced).
+- Job log download: HTTP 403 (the endpoint needs an authenticated token; no token is available here). No step log exists because no step started.
+- Objective-C compilation, linking, `.ipa`/`.tipa` creation and `lipo -archs`: not run. No compiler, linker or packaging output was produced for either run.
+
 ### Static tests and checks rerun before CI
 All exit 0 on the pushed tree: `test_animation_complete.js` 43 passed, `test_animation_engine.js` 27 passed, `test_ios_compatibility.js` 55 passed, `test_jailbreak_integration.js` 44 passed, `test_liquid_glass.js` 34 passed, `test_performance_stability.js` 34 passed, `test_responsive_accessibility.js` 65 passed, `test_settings_redesign.js` 132 passed, `test_tet_checker.js` 112 passed, `test_theme_integration.js` 55 passed, `verify_branding.js` 14 passed, `verify_xcode_project.js` all checks passed; `node Tools/lunar/compute_tet_ranges.js` exit 0; `git diff --check` exit 0; protected folders `Application/Dopamine/Jailbreak`, `Application/Dopamine/Exploits`, `BaseBin` unchanged from `21dc278`.
 
 ### Remaining limitations
 - No Objective-C compilation, linking, packaging, architecture check or runtime test has succeeded yet. The build is not verified.
-- The CI job needs a hosted macOS runner to be acquired. The first run was cancelled by GitHub for runner capacity, not by a project error.
+- The CI job needs a hosted macOS runner to be acquired. Two runs (run 1 and run 2) were cancelled by GitHub for hosted-runner capacity, not by a project error. A macOS runner must become available before any compile evidence can exist.
 - The local and remote histories are unrelated; pulling or merging `3.x` into `master` (or the reverse) was not attempted and would need a deliberate decision to avoid overwriting remote work.
 - Known project limitations from Phase 14 remain: Tết table 2023-2030 only; Liquid Glass refraction is a gradient approximation; private APIs unverified; Dynamic Type/VoiceOver and the 34pt header gap not viewed on device; 24 locales use English fallback for newer keys.
 - No release, tag or beta was created. Phase 15 was not started.
