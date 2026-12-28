@@ -834,12 +834,19 @@ All existing static tests pass after the checkpoint and test-baseline update:
 - No compile, link, packaging, `lipo -archs` or runtime result exists for runs 1, 2 or 3.
 - After three identical cancellations, no further retrigger was made from this machine. The CI job can be started again later with `event=push` (any new commit) or with `workflow_dispatch` (needs an authenticated API client or the GitHub web UI).
 
+### CI retry result (run 4)
+- Run 4 was created by pushing `838f4f5` to `origin/master` (`ca1877c..838f4f5`).
+- Run URL: https://github.com/welovejb/welovejb-roothide/actions/runs/52298991944.
+- Created: `2026-12-28T12:52:59Z`. The run page shows `cancelled` and `not acquired` at `13:07Z` (about 15 minutes in the queue again).
+- Job `build` did not start. No runner, no steps, no artifacts, no compile or link output.
+- Four runs (1-4) have now been cancelled for the same reason. The unauthenticated GitHub API rate limit was reached during this check, so the page HTML was used instead.
+
 ### Static tests and checks rerun before CI
 All exit 0 on the pushed tree: `test_animation_complete.js` 43 passed, `test_animation_engine.js` 27 passed, `test_ios_compatibility.js` 55 passed, `test_jailbreak_integration.js` 44 passed, `test_liquid_glass.js` 34 passed, `test_performance_stability.js` 34 passed, `test_responsive_accessibility.js` 65 passed, `test_settings_redesign.js` 132 passed, `test_tet_checker.js` 112 passed, `test_theme_integration.js` 55 passed, `verify_branding.js` 14 passed, `verify_xcode_project.js` all checks passed; `node Tools/lunar/compute_tet_ranges.js` exit 0; `git diff --check` exit 0; protected folders `Application/Dopamine/Jailbreak`, `Application/Dopamine/Exploits`, `BaseBin` unchanged from `21dc278`.
 
 ### Remaining limitations
 - No Objective-C compilation, linking, packaging, architecture check or runtime test has succeeded yet. The build is not verified.
-- The CI job needs a hosted macOS runner to be acquired. Three runs (runs 1, 2 and 3) were cancelled by GitHub for hosted-runner capacity, not by a project error. A macOS runner must become available before any compile evidence can exist.
+- The CI job needs a hosted macOS runner to be acquired. Four runs (runs 1-4) were cancelled by GitHub for hosted-runner capacity, not by a project error. A macOS runner must become available before any compile evidence can exist.
 - `IMPLEMENTATION_STATUS.md` was updated with run 3 results after the last push; this local edit is committed but not pushed, because a push would start another 15-minute queue attempt.
 - The local and remote histories are unrelated; pulling or merging `3.x` into `master` (or the reverse) was not attempted and would need a deliberate decision to avoid overwriting remote work.
 - Known project limitations from Phase 14 remain: Tết table 2023-2030 only; Liquid Glass refraction is a gradient approximation; private APIs unverified; Dynamic Type/VoiceOver and the 34pt header gap not viewed on device; 24 locales use English fallback for newer keys.
