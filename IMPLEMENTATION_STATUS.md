@@ -1,6 +1,6 @@
 # IMPLEMENTATION_STATUS.md
 
-## Current Phase: PHASE 14 — BUILD & TEST (workflow fixed and static tests pass; Objective-C build not run on this Windows host, no remote)
+## Current Phase: PHASE 14 — BUILD & TEST (pushed to GitHub; CI run queued but runner not acquired, no compile/link result yet)
 
 ## Progress Summary
 - [x] PHASE 0 — PROJECT AUDIT
@@ -19,7 +19,7 @@
 - [x] PHASE 11 — SETTINGS REDESIGN (Static tests pass; Xcode build not available on Windows)
 - [x] PHASE 12 — RESPONSIVE UI & ACCESSIBILITY (Static tests pass; Xcode build not available on Windows)
 - [x] PHASE 13 — PERFORMANCE & STABILITY (Static tests pass; Xcode build not available on Windows)
-- [x] PHASE 14 — BUILD & TEST (Blocked: no Xcode/iOS SDK and no Git remote on this Windows host; workflow fixed, compile/link/runtime not run)
+- [x] PHASE 14 — BUILD & TEST (Pushed to GitHub `master`; first CI run cancelled because no hosted runner was acquired; compile/link/runtime still not verified)
 - [ ] PHASE 15 — FINAL REPORT
 
 ## Phase 6 Correction — Tet Date Range (2026-12-27)
@@ -786,3 +786,40 @@ All existing static tests pass after the checkpoint and test-baseline update:
 - Restored tracked images: `Application/Dopamine/Assets.xcassets/WeloveJB_{Normal,Christmas,Tet}.imageset/*.png`, `Application/Dopamine/Resources/welovejb*.png`, `Assets/{Logos,Christmas,Tet}/welovejb*.png`, root `welovejb*.png`
 - `IMPLEMENTATION_STATUS.md`
 - No protected backend files changed. Phase 15 was not started.
+
+## Phase 14.1 — Push and Real CI Build Attempt (2026-12-28)
+
+### Git state and remote
+- Local branch: `master`; working tree was clean before this section was added.
+- Local commits preserved: `21dc278` -> `cd43306` -> `e084775` (no history rewrite, reset, rebase or force-push).
+- Added `origin` as `git@github.com:welovejb/welovejb-roothide.git` (SSH authentication confirmed for account `VNNightCoderzzz`).
+- Fetched remote: it has only `refs/heads/3.x` at `9617d75` (845 commits, default branch `3.x`). `git merge-base HEAD origin/3.x` returned no base (exit 1): the remote `3.x` history and the local history are unrelated.
+- Remote `3.x` was not overwritten. Local `master` was pushed as a new branch: `e084775dd82143252da6a6dcf341e7042692c198` -> `origin/master`. The remote still has `3.x` at `9617d75`. A pull request from `master` to `3.x` was not created.
+- No secrets or signing credentials were found in tracked files; no release or beta was published.
+
+### Workflow trigger and configuration
+- `.github/workflows/main.yml` is present at pushed commit `e084775` and triggers on `push` to any branch, on `pull_request`, and on `workflow_dispatch`.
+- Push created run `52227878515`: https://github.com/welovejb/welovejb-roothide/actions/runs/52227878515 (event `push`, branch `master`, head `e084775`).
+- Workflow has no dependency on repository secrets or signing credentials: it uses `CODE_SIGN_IDENTITY=""` and `CODE_SIGNING_REQUIRED=NO` in the Makefile and ad-hoc signs with `ldid`.
+
+### CI run result (run 1)
+- Created: `2026-12-28T04:57:23Z`. Completed: `2026-12-28T05:12:25Z`.
+- Run conclusion: `failure`. Job `build` (`macos-latest`): `cancelled`, no steps ran, no runner was assigned (`runner_name` empty).
+- Check-run annotation: `The job was not acquired by Runner of type hosted even after multiple attempts`.
+- Second annotation: `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.`
+- Objective-C compilation result: not run. No compiler output.
+- Linking result: not run. No linker output.
+- `.ipa` and `.tipa` creation: not run. No artifacts were uploaded (`build-log`, `WeLoveJB-*-IPA`, `WeLoveJB-*-TIPA` do not exist for this run).
+- `lipo -archs` output: not available. The architecture step did not run.
+- Build log: none; the job was cancelled before checkout. Log URL: https://github.com/welovejb/welovejb-roothide/actions/runs/52227878515 (no step logs).
+- Warnings/errors: only the hosted-runner acquisition failure above. No source compile or link errors were reported because no build started.
+
+### Static tests and checks rerun before CI
+All exit 0 on the pushed tree: `test_animation_complete.js` 43 passed, `test_animation_engine.js` 27 passed, `test_ios_compatibility.js` 55 passed, `test_jailbreak_integration.js` 44 passed, `test_liquid_glass.js` 34 passed, `test_performance_stability.js` 34 passed, `test_responsive_accessibility.js` 65 passed, `test_settings_redesign.js` 132 passed, `test_tet_checker.js` 112 passed, `test_theme_integration.js` 55 passed, `verify_branding.js` 14 passed, `verify_xcode_project.js` all checks passed; `node Tools/lunar/compute_tet_ranges.js` exit 0; `git diff --check` exit 0; protected folders `Application/Dopamine/Jailbreak`, `Application/Dopamine/Exploits`, `BaseBin` unchanged from `21dc278`.
+
+### Remaining limitations
+- No Objective-C compilation, linking, packaging, architecture check or runtime test has succeeded yet. The build is not verified.
+- The CI job needs a hosted macOS runner to be acquired. The first run was cancelled by GitHub for runner capacity, not by a project error.
+- The local and remote histories are unrelated; pulling or merging `3.x` into `master` (or the reverse) was not attempted and would need a deliberate decision to avoid overwriting remote work.
+- Known project limitations from Phase 14 remain: Tết table 2023-2030 only; Liquid Glass refraction is a gradient approximation; private APIs unverified; Dynamic Type/VoiceOver and the 34pt header gap not viewed on device; 24 locales use English fallback for newer keys.
+- No release, tag or beta was created. Phase 15 was not started.
