@@ -14,6 +14,7 @@
 		042479A52B66916B0082581B /* DOCreditsCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479732B66916B0082581B /* DOCreditsCell.m */; };
 		042479A62B66916B0082581B /* DOHeaderCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479752B66916B0082581B /* DOHeaderCell.m */; };
 		042479A72B66916B0082581B /* DOButtonCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479772B66916B0082581B /* DOButtonCell.m */; };
+		FA6E00242E00000100A1B2C3 /* DOGlassInfoCell.m in Sources */ = {isa = PBXBuildFile; fileRef = FA6E00232E00000100A1B2C3 /* DOGlassInfoCell.m */; };
 		042479A82B66916B0082581B /* DOPSListController.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479782B66916B0082581B /* DOPSListController.m */; };
 		042479A92B66916B0082581B /* DOModalBackAction.m in Sources */ = {isa = PBXBuildFile; fileRef = 0424797C2B66916B0082581B /* DOModalBackAction.m */; };
 		042479AA2B66916B0082581B /* DOModalTransitionPush.m in Sources */ = {isa = PBXBuildFile; fileRef = 0424797D2B66916B0082581B /* DOModalTransitionPush.m */; };
@@ -46,6 +47,11 @@
 		04DD0B3D2B7C88210055DE4F /* DOLogCrashViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 04DD0B3C2B7C88210055DE4F /* DOLogCrashViewController.m */; };
 		04DD0B402B7CBD3D0055DE4F /* Themes.plist in Resources */ = {isa = PBXBuildFile; fileRef = 04DD0B3F2B7CBD3D0055DE4F /* Themes.plist */; };
 		04DD0B442B7CBE2E0055DE4F /* DOThemeManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 04DD0B432B7CBE2E0055DE4F /* DOThemeManager.m */; };
+		FA6E00012E00000100A1B2C3 /* TetChecker.m in Sources */ = {isa = PBXBuildFile; fileRef = FA6E00032E00000100A1B2C3 /* TetChecker.m */; };
+		FA6E00172E00000100A1B2C3 /* DODesignSystem.m in Sources */ = {isa = PBXBuildFile; fileRef = FA6E00112E00000100A1B2C3 /* DODesignSystem.m */; };
+		FA6E00182E00000100A1B2C3 /* DOLiquidGlassView.m in Sources */ = {isa = PBXBuildFile; fileRef = FA6E00132E00000100A1B2C3 /* DOLiquidGlassView.m */; };
+		FA6E00192E00000100A1B2C3 /* DOSnowEffectView.m in Sources */ = {isa = PBXBuildFile; fileRef = FA6E00152E00000100A1B2C3 /* DOSnowEffectView.m */; };
+		FA6E001B2E00000100A1B2C3 /* DOTetEffectView.m in Sources */ = {isa = PBXBuildFile; fileRef = FA6E001A2E00000100A1B2C3 /* DOTetEffectView.m */; };
 		04DD0B472B7CBEEA0055DE4F /* DOTheme.m in Sources */ = {isa = PBXBuildFile; fileRef = 04DD0B462B7CBEEA0055DE4F /* DOTheme.m */; };
 		04DD0B592B7D19E60055DE4F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 04DD0B5B2B7D19E60055DE4F /* Localizable.strings */; };
 		2F11A317301BFDAE00C1C9F0 /* libjailbreak.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 8C3B2E03301BC1F400C979A6 /* libjailbreak.dylib */; platformFilter = ios; };
@@ -401,6 +407,8 @@
 		042479752B66916B0082581B /* DOHeaderCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOHeaderCell.m; sourceTree = "<group>"; };
 		042479762B66916B0082581B /* DOCreditsCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DOCreditsCell.h; sourceTree = "<group>"; };
 		042479772B66916B0082581B /* DOButtonCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOButtonCell.m; sourceTree = "<group>"; };
+		FA6E00222E00000100A1B2C3 /* DOGlassInfoCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DOGlassInfoCell.h; sourceTree = "<group>"; };
+		FA6E00232E00000100A1B2C3 /* DOGlassInfoCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOGlassInfoCell.m; sourceTree = "<group>"; };
 		042479782B66916B0082581B /* DOPSListController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOPSListController.m; sourceTree = "<group>"; };
 		0424797A2B66916B0082581B /* DOModalTransitionPush.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DOModalTransitionPush.h; sourceTree = "<group>"; };
 		0424797B2B66916B0082581B /* DOModalTransitionScale.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DOModalTransitionScale.h; sourceTree = "<group>"; };
@@ -482,6 +490,16 @@
 		04DD0B3F2B7CBD3D0055DE4F /* Themes.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Themes.plist; sourceTree = "<group>"; };
 		04DD0B422B7CBE2E0055DE4F /* DOThemeManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOThemeManager.h; sourceTree = "<group>"; };
 		04DD0B432B7CBE2E0055DE4F /* DOThemeManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DOThemeManager.m; sourceTree = "<group>"; };
+		FA6E00022E00000100A1B2C3 /* TetChecker.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TetChecker.h; sourceTree = "<group>"; };
+		FA6E00032E00000100A1B2C3 /* TetChecker.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TetChecker.m; sourceTree = "<group>"; };
+		FA6E00102E00000100A1B2C3 /* DODesignSystem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DODesignSystem.h; sourceTree = "<group>"; };
+		FA6E00112E00000100A1B2C3 /* DODesignSystem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DODesignSystem.m; sourceTree = "<group>"; };
+		FA6E00122E00000100A1B2C3 /* DOLiquidGlassView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOLiquidGlassView.h; sourceTree = "<group>"; };
+		FA6E00132E00000100A1B2C3 /* DOLiquidGlassView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DOLiquidGlassView.m; sourceTree = "<group>"; };
+		FA6E00142E00000100A1B2C3 /* DOSnowEffectView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOSnowEffectView.h; sourceTree = "<group>"; };
+		FA6E00152E00000100A1B2C3 /* DOSnowEffectView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DOSnowEffectView.m; sourceTree = "<group>"; };
+		FA6E00162E00000100A1B2C3 /* DOTetEffectView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOTetEffectView.h; sourceTree = "<group>"; };
+		FA6E001A2E00000100A1B2C3 /* DOTetEffectView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DOTetEffectView.m; sourceTree = "<group>"; };
 		04DD0B452B7CBEEA0055DE4F /* DOTheme.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOTheme.h; sourceTree = "<group>"; };
 		04DD0B462B7CBEEA0055DE4F /* DOTheme.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DOTheme.m; sourceTree = "<group>"; };
 		04DD0B5A2B7D19E60055DE4F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -874,6 +892,10 @@
 				042479872B66916B0082581B /* DOHeaderView.m */,
 				042479832B66916B0082581B /* DOGlobalAppearance.h */,
 				042479A02B66916B0082581B /* DOGlobalAppearance.m */,
+				FA6E00102E00000100A1B2C3 /* DODesignSystem.h */,
+				FA6E00112E00000100A1B2C3 /* DODesignSystem.m */,
+				FA6E00122E00000100A1B2C3 /* DOLiquidGlassView.h */,
+				FA6E00132E00000100A1B2C3 /* DOLiquidGlassView.m */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -903,6 +925,8 @@
 				042479732B66916B0082581B /* DOCreditsCell.m */,
 				042479742B66916B0082581B /* DOButtonCell.h */,
 				042479772B66916B0082581B /* DOButtonCell.m */,
+				FA6E00222E00000100A1B2C3 /* DOGlassInfoCell.h */,
+				FA6E00232E00000100A1B2C3 /* DOGlassInfoCell.m */,
 			);
 			path = Specifiers;
 			sourceTree = "<group>";
@@ -1013,6 +1037,12 @@
 				04DD0B432B7CBE2E0055DE4F /* DOThemeManager.m */,
 				04DD0B452B7CBEEA0055DE4F /* DOTheme.h */,
 				04DD0B462B7CBEEA0055DE4F /* DOTheme.m */,
+				FA6E00022E00000100A1B2C3 /* TetChecker.h */,
+				FA6E00032E00000100A1B2C3 /* TetChecker.m */,
+				FA6E00142E00000100A1B2C3 /* DOSnowEffectView.h */,
+				FA6E00152E00000100A1B2C3 /* DOSnowEffectView.m */,
+				FA6E00162E00000100A1B2C3 /* DOTetEffectView.h */,
+				FA6E001A2E00000100A1B2C3 /* DOTetEffectView.m */,
 			);
 			path = Themes;
 			sourceTree = "<group>";
@@ -2274,6 +2304,7 @@
 			files = (
 				8C609C9E2C19B4270023DD12 /* NSString+Version.m in Sources */,
 				042479A62B66916B0082581B /* DOHeaderCell.m in Sources */,
+				FA6E00242E00000100A1B2C3 /* DOGlassInfoCell.m in Sources */,
 				8C6599DD2C555A71000FF57F /* DOPSJetsamListItemsController.h in Sources */,
 				042479A22B66916B0082581B /* DOCreditsViewController.m in Sources */,
 				042479B32B66916B0082581B /* DODebugLogView.m in Sources */,
@@ -2291,6 +2322,11 @@
 				8C4ABEBE2B52274300B43C9B /* DOPreferenceManager.m in Sources */,
 				04DD0B472B7CBEEA0055DE4F /* DOTheme.m in Sources */,
 				04DD0B442B7CBE2E0055DE4F /* DOThemeManager.m in Sources */,
+				FA6E00012E00000100A1B2C3 /* TetChecker.m in Sources */,
+				FA6E00172E00000100A1B2C3 /* DODesignSystem.m in Sources */,
+				FA6E00182E00000100A1B2C3 /* DOLiquidGlassView.m in Sources */,
+				FA6E00192E00000100A1B2C3 /* DOSnowEffectView.m in Sources */,
+				FA6E001B2E00000100A1B2C3 /* DOTetEffectView.m in Sources */,
 				042479A92B66916B0082581B /* DOModalBackAction.m in Sources */,
 				8CC139822B53DE6C00230143 /* NSData+Hex.m in Sources */,
 				042479AE2B66916B0082581B /* DOUIManager.m in Sources */,
@@ -3090,7 +3126,8 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Dopamine/Info.plist;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Dopamine needs to access your photo library to support picking a boot logo";
+				INFOPLIST_KEY_CFBundleDisplayName = WeLoveJB;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "WeLoveJB needs to access your photo library to support picking a boot logo";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -3128,7 +3165,8 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Dopamine/Info.plist;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Dopamine needs to access your photo library to support picking a boot logo";
+				INFOPLIST_KEY_CFBundleDisplayName = WeLoveJB;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "WeLoveJB needs to access your photo library to support picking a boot logo";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

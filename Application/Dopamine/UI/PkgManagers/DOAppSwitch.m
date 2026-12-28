@@ -6,6 +6,7 @@
 //
 
 #import "DOAppSwitch.h"
+#import "DODesignSystem.h"
 
 @interface DOAppSwitch ()
 
@@ -32,6 +33,8 @@
         self.iconView.contentMode = UIViewContentModeScaleAspectFill;
         self.iconView.layer.cornerCurve = kCACornerCurveContinuous;
         self.iconView.translatesAutoresizingMaskIntoConstraints = NO;
+        self.iconView.isAccessibilityElement = NO;
+        self.iconView.accessibilityElementsHidden = YES;
 
         [self addSubview:self.iconView];
 
@@ -50,11 +53,20 @@
 
         UILabel *label = [[UILabel alloc] init];
         label.text = title;
-        label.font = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
+        label.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleSubheadline weight:UIFontWeightMedium maximumPointSize:22];
+        label.adjustsFontForContentSizeCategory = YES;
+        label.adjustsFontSizeToFitWidth = YES;
+        label.minimumScaleFactor = 0.7;
         label.textColor = [UIColor colorWithWhite:1.0 alpha:1.0];
 
         self.selector = [[UIImageView alloc] init];
         self.selector.translatesAutoresizingMaskIntoConstraints = NO;
+        self.selector.isAccessibilityElement = NO;
+        self.selector.accessibilityElementsHidden = YES;
+
+        self.isAccessibilityElement = YES;
+        self.accessibilityLabel = title;
+        self.accessibilityTraits = UIAccessibilityTraitButton;
 
         [stackView addArrangedSubview:label];
         [stackView addArrangedSubview:self.selector];
@@ -65,6 +77,9 @@
             [stackView.centerXAnchor constraintEqualToAnchor:self.centerXAnchor],
             [stackView.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
             [stackView.heightAnchor constraintEqualToConstant:TITLE_HEIGHT],
+            [stackView.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.leadingAnchor constant:4],
+            [stackView.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-4],
+            [label.widthAnchor constraintLessThanOrEqualToAnchor:self.widthAnchor constant:-40],
             [self.selector.widthAnchor constraintEqualToConstant:CIRCLE_SIZE],
             [self.selector.heightAnchor constraintEqualToAnchor:label.heightAnchor]
         ]];
@@ -83,6 +98,19 @@
     _selected = selected;
     self.selector.image = selected ? [UIImage systemImageNamed:@"checkmark.circle.fill"] : [UIImage systemImageNamed:@"circle"];
     self.selector.tintColor = selected ? [UIColor whiteColor] : [UIColor colorWithWhite:1.0 alpha:0.5];
+    self.accessibilityTraits = UIAccessibilityTraitButton | (selected ? UIAccessibilityTraitSelected : 0);
+}
+
+-(void)toggleSelection {
+    [self setSelected:!self.selected];
+    if (self.onSwitch) {
+        self.onSwitch(self.selected);
+    }
+}
+
+- (BOOL)accessibilityActivate {
+    [self toggleSelection];
+    return YES;
 }
 
 -(void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
@@ -91,22 +119,25 @@
     self.iconView.alpha = 0.75;
 }
 
+-(void)restoreIconAlpha {
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.2 animations:^{
+            self.iconView.alpha = 1.0;
+        }];
+    } else {
+        self.iconView.alpha = 1.0;
+    }
+}
+
 -(void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesEnded:touches withEvent:event];
-    [UIView animateWithDuration:0.2 animations:^{
-        self.iconView.alpha = 1.0;
-    }];
-    [self setSelected:!self.selected];
-    if (self.onSwitch) {
-        self.onSwitch(self.selected);
-    }
+    [self restoreIconAlpha];
+    [self toggleSelection];
 }
 
 -(void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     [super touchesCancelled:touches withEvent:event];
-    [UIView animateWithDuration:0.2 animations:^{
-        self.iconView.alpha = 1.0;
-    }];
+    [self restoreIconAlpha];
 }
 
 @end

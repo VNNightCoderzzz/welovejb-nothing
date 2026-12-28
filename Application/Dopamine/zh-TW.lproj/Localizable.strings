@@ -83,12 +83,38 @@
 "Button_Continue" = "繼續";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "有多個識別碼為「%@」的應用程式存在於 Dopamine 應用程式目錄（「%@」）內。無法繼續。";
-"Duplicate_Apps_Error_User_App" = "識別碼為 %@ 的應用程式存在於 Dopamine 應用程式目錄（「%@」）中，但也另外安裝於系統上。無法繼續。";
-"Duplicate_Apps_Error_Icon_Cache" = "識別碼為「%@」的應用程式存在於 Dopamine 應用程式目錄（「%@」）中，但也以不同的路徑（「%@」）註冊於圖示快取中。無法繼續。";
+"Duplicate_Apps_Error_Dopamine_App" = "有多個識別碼為「%@」的應用程式存在於 WeLoveJB 應用程式目錄（「%@」）內。無法繼續。";
+
+"Duplicate_Apps_Error_User_App" = "識別碼為 %@ 的應用程式存在於 WeLoveJB 應用程式目錄（「%@」）中，但也另外安裝於系統上。無法繼續。";
+
+"Duplicate_Apps_Error_Icon_Cache" = "識別碼為「%@」的應用程式存在於 WeLoveJB 應用程式目錄（「%@」）中，但也以不同的路徑（「%@」）註冊於圖示快取中。無法繼續。";
+
 
 // Settings Lists
 "Theme" = "主題";
+// Settings Redesign (Phase 11)
+"Theme_Auto" = "Auto (Seasonal)";
+"Section_Animations" = "Animation";
+"Section_Seasonal" = "Seasonal";
+"Settings_Animations" = "Animations";
+"Settings_Seasonal_Effects" = "Seasonal Effects";
+"Settings_Reduce_Motion" = "Reduce Motion";
+"State_On" = "On";
+"State_Off" = "Off";
+"Theme_Current" = "Current Theme";
+"Theme_Mode" = "Selection Mode";
+"Theme_Mode_Automatic" = "Automatic (Seasonal)";
+"Theme_Mode_Manual" = "Manual";
+"Theme_Normal" = "Normal";
+"Theme_Christmas" = "Christmas";
+"Theme_Tet" = "Vietnamese Tết";
+"Theme_Section_Footer" = "Auto follows the seasonal calendar. Manual keeps your selected theme.";
+"Seasonal_Current_Theme" = "Seasonal Theme Today";
+"Seasonal_Next_Transition" = "Next Scheduled Change";
+"Seasonal_Next_None" = "No scheduled change";
+"Seasonal_Footer" = "Seasonal dates use Vietnam time (Asia/Ho_Chi_Minh). Manual theme selection overrides the active theme until you choose Auto.";
+"Animation_Footer" = "Turns interface animations on or off.";
+"Animation_Footer_ReduceMotion_On" = "Reduce Motion is on. Animations are disabled.";
 "Kernel Exploit" = "核心漏洞";
 "PPL Bypass" = "繞過 PPL";
 "SPTM Bypass" = "繞過 SPTM";
@@ -98,7 +124,8 @@
 
 // DarkSword Workaround
 "Respring_Required" = "需要重新啟動 SpringBoard";
-"Respring_Required_Message" = "所選的核心漏洞利用需要建立連續的記憶體映射，而在此裝置上只能透過會重新啟動 SpringBoard 的特殊因應措施來完成。重新啟動 SpringBoard 後，請再次開啟 Dopamine 並按下「越獄」。";
+"Respring_Required_Message" = "所選的核心漏洞利用需要建立連續的記憶體映射，而在此裝置上只能透過會重新啟動 SpringBoard 的特殊因應措施來完成。重新啟動 SpringBoard 後，請再次開啟 WeLoveJB 並按下「越獄」。";
+
 "Respring_Required_Notice_A8" = "在您的裝置上，此因應措施不一定每次都能成功，可能需要重複套用數次，直到這個提示不再出現。";
 "Apply_Workaround" = "套用因應措施";
 "Respring_Cancel" = "取消";
@@ -129,3 +156,7 @@
 "Status_Title_Select_Package_Managers" = "選擇套件管理器";
 "Select_Package_Managers_Install_Message" = "如果不確定該選哪一個，請選擇 Sileo";
 "Continue" = "繼續";
+
+// Accessibility
+"Button_Back" = "Back";
+"Hint_Jailbreak_Button" = "Starts the jailbreak";

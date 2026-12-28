@@ -10,6 +10,7 @@
 #import "DOModalBackAction.h"
 #import "DOGlobalAppearance.h"
 #import "DOThemeManager.h"
+#import "DODesignSystem.h"
 
 @interface DONavigationController ()
 
@@ -39,7 +40,7 @@
 {
     DOTheme *theme = [[DOThemeManager sharedInstance] enabledTheme];
     
-    self.view.backgroundColor = [UIColor blackColor];
+    self.view.backgroundColor = [DODesignSystem backgroundColorForThemeKey:theme.key];
     self.backgroundImageView = [[UIImageView alloc] init];
     self.backgroundImageView.image = [theme image];
     self.backgroundImageView.contentMode = UIViewContentModeScaleAspectFill;
@@ -74,9 +75,13 @@
 
 - (void)setBackgroundDimmed:(BOOL)dimmed
 {
-    [UIView animateWithDuration:0.3 animations:^{
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.3 animations:^{
+            self.backgroundImageView.alpha = dimmed ? 0.4 : 1;
+        }];
+    } else {
         self.backgroundImageView.alpha = dimmed ? 0.4 : 1;
-    }];
+    }
     self.backgroundImageView.userInteractionEnabled = dimmed;
     self.backAction.hidden = !dimmed;
 }

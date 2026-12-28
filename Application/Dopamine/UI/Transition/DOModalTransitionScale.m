@@ -6,6 +6,7 @@
 //
 
 #import "DOModalTransitionScale.h"
+#import "DODesignSystem.h"
 
 @interface DOModalTransitionScale ()
 
@@ -39,11 +40,15 @@
     toViewController.view.alpha = 0;
     toViewController.view.transform = CGAffineTransformScale(CGAffineTransformIdentity, scaleIn, scaleIn);
 
-    [UIView animateWithDuration:0.2 animations:^{
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.2 animations:^{
+            fromViewController.view.alpha = 0;
+        }];
+    } else {
         fromViewController.view.alpha = 0;
-    }];
+    }
     
-    [UIView animateWithDuration:0.6 delay:0.0 usingSpringWithDamping:0.9 initialSpringVelocity:2.0  options: UIViewAnimationOptionCurveEaseInOut animations:^{
+    [DODesignSystem animateWithSpringDuration:0.6 animations:^{
         toViewController.view.alpha = 1;
         toViewController.view.transform = CGAffineTransformIdentity;
         fromViewController.view.transform = CGAffineTransformScale(CGAffineTransformIdentity, scaleOut, scaleOut);

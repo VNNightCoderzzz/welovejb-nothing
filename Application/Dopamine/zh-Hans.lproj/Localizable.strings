@@ -78,12 +78,38 @@
 "Button_Continue" = "继续";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "检测到多个标识符为 \"%@\" 的 App 在 Dopamine 的 App 目录中 (\"%@\")，无法继续。";
-"Duplicate_Apps_Error_User_App" = "检测到标识符为 \"%@\" 的 App 存在 Dopamine 的 App 目录中 (\"%@\") ，但其已被单独安装在系统上，无法继续。";
-"Duplicate_Apps_Error_Icon_Cache" = "检测到标识符为 \"%@\" 的 App 存在于 Dopamine 的 App 目录中 (\"%@\")，但其已在不同路径 (\"%@\") 下注册了图标缓存，无法继续。";
+"Duplicate_Apps_Error_Dopamine_App" = "检测到多个标识符为 \"%@\" 的 App 在 WeLoveJB 的 App 目录中 (\"%@\")，无法继续。";
+
+"Duplicate_Apps_Error_User_App" = "检测到标识符为 \"%@\" 的 App 存在 WeLoveJB 的 App 目录中 (\"%@\") ，但其已被单独安装在系统上，无法继续。";
+
+"Duplicate_Apps_Error_Icon_Cache" = "检测到标识符为 \"%@\" 的 App 存在于 WeLoveJB 的 App 目录中 (\"%@\")，但其已在不同路径 (\"%@\") 下注册了图标缓存，无法继续。";
+
 
 // Settings Lists
 "Theme" = "主题";
+// Settings Redesign (Phase 11)
+"Theme_Auto" = "Auto (Seasonal)";
+"Section_Animations" = "Animation";
+"Section_Seasonal" = "Seasonal";
+"Settings_Animations" = "Animations";
+"Settings_Seasonal_Effects" = "Seasonal Effects";
+"Settings_Reduce_Motion" = "Reduce Motion";
+"State_On" = "On";
+"State_Off" = "Off";
+"Theme_Current" = "Current Theme";
+"Theme_Mode" = "Selection Mode";
+"Theme_Mode_Automatic" = "Automatic (Seasonal)";
+"Theme_Mode_Manual" = "Manual";
+"Theme_Normal" = "Normal";
+"Theme_Christmas" = "Christmas";
+"Theme_Tet" = "Vietnamese Tết";
+"Theme_Section_Footer" = "Auto follows the seasonal calendar. Manual keeps your selected theme.";
+"Seasonal_Current_Theme" = "Seasonal Theme Today";
+"Seasonal_Next_Transition" = "Next Scheduled Change";
+"Seasonal_Next_None" = "No scheduled change";
+"Seasonal_Footer" = "Seasonal dates use Vietnam time (Asia/Ho_Chi_Minh). Manual theme selection overrides the active theme until you choose Auto.";
+"Animation_Footer" = "Turns interface animations on or off.";
+"Animation_Footer_ReduceMotion_On" = "Reduce Motion is on. Animations are disabled.";
 "Kernel Exploit" = "内核漏洞";
 "PPL Bypass" = "PPL 绕过";
 "SPTM Bypass" = "SPTM 绕过";
@@ -124,3 +150,7 @@
 "Status_Title_Select_Package_Managers" = "请选择包管理器";
 "Select_Package_Managers_Install_Message" = "如果你不确定选择哪一个比较好，请选择 Sileo";
 "Continue" = "继续";
+
+// Accessibility
+"Button_Back" = "Back";
+"Hint_Jailbreak_Button" = "Starts the jailbreak";

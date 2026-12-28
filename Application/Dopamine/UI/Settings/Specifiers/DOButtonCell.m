@@ -9,6 +9,8 @@
 #import "DOActionMenuButton.h"
 #import "DOGlobalAppearance.h"
 #import "DOUIManager.h"
+#import "DODesignSystem.h"
+#import "DOThemeManager.h"
 
 @implementation DOButtonCell
 
@@ -28,11 +30,12 @@
 
         button.translatesAutoresizingMaskIntoConstraints = NO;
         [button setContentHorizontalAlignment:UIControlContentHorizontalAlignmentCenter];
-        button.layer.cornerRadius = 10;
+        DOTheme *theme = [[DOThemeManager sharedInstance] enabledTheme];
+        button.layer.cornerRadius = [DODesignSystem cornerRadiusMedium];
         button.layer.masksToBounds = YES;
         button.layer.cornerCurve = kCACornerCurveContinuous;
-        button.layer.borderWidth = 1;
-        button.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.15].CGColor;
+        button.layer.borderWidth = 0.5;
+        button.layer.borderColor = [DODesignSystem glassBorderColorForThemeKey:theme.key].CGColor;
 
         [self.contentView addSubview:button];
 

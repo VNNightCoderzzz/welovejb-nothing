@@ -76,12 +76,38 @@
 "Button_Continue" = "ดำเนินการต่อ";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "มีหลายแอปพลิเคชั่นที่มี identifier \"%@\" ในโฟลเดอร์แอปพลิเคชั่นของ Dopamine (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
-"Duplicate_Apps_Error_User_App" = "แอปพลิเคชั่นที่มี identifiers %@ อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ Dopamine (\"%@\") และถูกติดตั้งแยกไว้ที่อื่นในระบบด้วย ทำให้ไม่สามารถดำเนินการต่อได้";
-"Duplicate_Apps_Error_Icon_Cache" = "แอปพลิเคชั่นที่มี identifiers \"%@\" อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ Dopamine (\"%@\") แต่ถูก register ไว้ใน icon cache ด้วย path ที่แตกต่างกัน (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
+"Duplicate_Apps_Error_Dopamine_App" = "มีหลายแอปพลิเคชั่นที่มี identifier \"%@\" ในโฟลเดอร์แอปพลิเคชั่นของ WeLoveJB (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
+
+"Duplicate_Apps_Error_User_App" = "แอปพลิเคชั่นที่มี identifiers %@ อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ WeLoveJB (\"%@\") และถูกติดตั้งแยกไว้ที่อื่นในระบบด้วย ทำให้ไม่สามารถดำเนินการต่อได้";
+
+"Duplicate_Apps_Error_Icon_Cache" = "แอปพลิเคชั่นที่มี identifiers \"%@\" อยู่ในโฟล์เดอร์แอปพลิเคชั่นของ WeLoveJB (\"%@\") แต่ถูก register ไว้ใน icon cache ด้วย path ที่แตกต่างกัน (\"%@\") ทำให้ไม่สามารถดำเนินการต่อได้";
+
 
 // Settings Lists
 "Theme" = "ธีม";
+// Settings Redesign (Phase 11)
+"Theme_Auto" = "Auto (Seasonal)";
+"Section_Animations" = "Animation";
+"Section_Seasonal" = "Seasonal";
+"Settings_Animations" = "Animations";
+"Settings_Seasonal_Effects" = "Seasonal Effects";
+"Settings_Reduce_Motion" = "Reduce Motion";
+"State_On" = "On";
+"State_Off" = "Off";
+"Theme_Current" = "Current Theme";
+"Theme_Mode" = "Selection Mode";
+"Theme_Mode_Automatic" = "Automatic (Seasonal)";
+"Theme_Mode_Manual" = "Manual";
+"Theme_Normal" = "Normal";
+"Theme_Christmas" = "Christmas";
+"Theme_Tet" = "Vietnamese Tết";
+"Theme_Section_Footer" = "Auto follows the seasonal calendar. Manual keeps your selected theme.";
+"Seasonal_Current_Theme" = "Seasonal Theme Today";
+"Seasonal_Next_Transition" = "Next Scheduled Change";
+"Seasonal_Next_None" = "No scheduled change";
+"Seasonal_Footer" = "Seasonal dates use Vietnam time (Asia/Ho_Chi_Minh). Manual theme selection overrides the active theme until you choose Auto.";
+"Animation_Footer" = "Turns interface animations on or off.";
+"Animation_Footer_ReduceMotion_On" = "Reduce Motion is on. Animations are disabled.";
 "Kernel Exploit" = "Kernel Exploit";
 "PPL Bypass" = "PPL Bypass";
 "SPTM Bypass" = "SPTM Bypass";
@@ -123,3 +149,7 @@
 "Select_Package_Managers_Install_Message" = "ถ้าไม่แน่ใจว่าจะเลือกอันไหน ให้เลือก Sileo";
 "Continue" = "ดำเนินการต่อ";
 
+
+// Accessibility
+"Button_Back" = "Back";
+"Hint_Jailbreak_Button" = "Starts the jailbreak";

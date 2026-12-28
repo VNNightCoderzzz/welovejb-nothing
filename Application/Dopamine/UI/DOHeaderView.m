@@ -7,6 +7,7 @@
 
 #import "DOHeaderView.h"
 #import "DOThemeManager.h"
+#import "DODesignSystem.h"
 
 @interface DOHeaderView ()
 
@@ -37,6 +38,10 @@
         self.logoView = [[UIImageView alloc] init];
         self.logoView.translatesAutoresizingMaskIntoConstraints = NO;
         self.logoView.image = [image imageWithAlignmentRectInsets:UIEdgeInsetsMake(7, 0, -7, 0)];
+        self.logoView.contentMode = UIViewContentModeScaleAspectFit;
+        self.logoView.isAccessibilityElement = YES;
+        self.logoView.accessibilityLabel = @"WeLoveJB";
+        self.logoView.accessibilityTraits = UIAccessibilityTraitImage | UIAccessibilityTraitHeader;
         [stackView addArrangedSubview:self.logoView];
 
         [NSLayoutConstraint activateConstraints:@[
@@ -48,16 +53,21 @@
         [subtitles enumerateObjectsUsingBlock:^(NSAttributedString *formatedText, NSUInteger idx, BOOL *stop) {
             UILabel *label = [[UILabel alloc] init];
             label.attributedText = formatedText;
+            label.numberOfLines = 0;
+            label.lineBreakMode = NSLineBreakByWordWrapping;
+            label.adjustsFontForContentSizeCategory = YES;
             label.translatesAutoresizingMaskIntoConstraints = NO;
             [stackView addArrangedSubview:label];
         }];
 
+        self.isAccessibilityElement = NO;
+        self.accessibilityElementsHidden = NO;
         self.translatesAutoresizingMaskIntoConstraints = NO;
 
         // Apply liquid glass effect to header
         DOTheme *theme = [[DOThemeManager sharedInstance] enabledTheme];
-        if ([theme.key isEqualToString:@"default"]) {
-            [DODesignSystem applyLiquidGlassEffectToView:self];
+        if ([DODesignSystem isSeasonalThemeKey:theme.key]) {
+            [DODesignSystem applyLiquidGlassEffectToView:self themeKey:theme.key style:DOLiquidGlassStyleButton];
         } else {
             self.layer.shadowColor = [UIColor blackColor].CGColor;
             self.layer.shadowOffset = CGSizeZero;
@@ -68,8 +78,10 @@
     return self;
 }
 
-    }
-    return self;
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    // Create or refresh the shadow path only after layout gives valid bounds.
+    [DODesignSystem updateGlassShadowPathForView:self];
 }
 
 @end

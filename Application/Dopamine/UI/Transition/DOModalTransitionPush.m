@@ -6,6 +6,7 @@
 //
 
 #import "DOModalTransitionPush.h"
+#import "DODesignSystem.h"
 
 @interface DOModalTransitionPush ()
 
@@ -42,7 +43,7 @@
     toViewController.view.transform = CGAffineTransformTranslate(CGAffineTransformIdentity, screen_width, 0);
     fromViewController.view.transform = CGAffineTransformIdentity;
     
-    [UIView animateWithDuration:0.6 delay:0.0 usingSpringWithDamping:0.9 initialSpringVelocity:2.0  options: UIViewAnimationOptionCurveEaseInOut animations:^{
+    [DODesignSystem animateWithSpringDuration:0.6 animations:^{
         toViewController.view.transform = CGAffineTransformIdentity;
         fromViewController.view.transform = CGAffineTransformTranslate(CGAffineTransformIdentity, -screen_width, 0);
     } completion:^(BOOL finished) {

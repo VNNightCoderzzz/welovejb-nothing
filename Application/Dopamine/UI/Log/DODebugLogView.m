@@ -6,6 +6,7 @@
 //
 
 #import "DODebugLogView.h"
+#import "DODesignSystem.h"
 
 @implementation DODebugLogView
 
@@ -17,11 +18,11 @@
         self.textView.translatesAutoresizingMaskIntoConstraints = NO;
         self.textView.backgroundColor = [UIColor clearColor];
         self.textView.textColor = [UIColor whiteColor];
-        self.textView.font = [UIFont systemFontOfSize:14];
         self.textView.editable = NO;
         self.textView.scrollEnabled = YES;
         self.textView.textContainerInset = UIEdgeInsetsMake(0, 15, 15, 15);
-        self.textView.font = [UIFont monospacedSystemFontOfSize:12 weight:UIFontWeightRegular];
+        self.textView.font = [DODesignSystem scaledMonospacedFontForTextStyle:UIFontTextStyleFootnote weight:UIFontWeightRegular maximumPointSize:20];
+        self.textView.adjustsFontForContentSizeCategory = YES;
 
         [self addSubview:self.textView];
 

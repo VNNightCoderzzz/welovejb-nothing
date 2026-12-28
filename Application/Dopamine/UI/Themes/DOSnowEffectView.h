@@ -13,6 +13,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)startSnowing;
 - (void)stopSnowing;
+- (void)pauseAnimation;
+- (void)resumeAnimation;
 
 @end
 

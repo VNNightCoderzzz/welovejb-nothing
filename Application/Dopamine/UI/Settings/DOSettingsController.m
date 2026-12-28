@@ -20,8 +20,16 @@
 #import "DOSceneDelegate.h"
 #import "DOPSJetsamListItemsController.h"
 #import "DOButtonCell.h"
+#import "DODesignSystem.h"
+#import "DOGlassInfoCell.h"
 
 @interface DOSettingsController ()
+
+@property (nonatomic, strong) PSSpecifier *activeThemeInfoSpecifier;
+@property (nonatomic, strong) PSSpecifier *selectionModeInfoSpecifier;
+@property (nonatomic, strong) PSSpecifier *reduceMotionInfoSpecifier;
+@property (nonatomic, strong) PSSpecifier *currentSeasonInfoSpecifier;
+@property (nonatomic, strong) PSSpecifier *nextTransitionInfoSpecifier;
 
 @end
 
@@ -31,12 +39,32 @@
 {
     _lastKnownTheme = [[DOThemeManager sharedInstance] enabledTheme].key;
     [super viewDidLoad];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(handleAccessibilitySettingsChanged:) name:UIAccessibilityReduceMotionStatusDidChangeNotification object:nil];
+}
+
+- (void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
+- (void)handleAccessibilitySettingsChanged:(NSNotification *)notification
+{
+    if (![NSThread isMainThread]) {
+        __weak typeof(self) weakSelf = self;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [weakSelf refreshInfoSpecifiers];
+            [weakSelf reloadSpecifiers];
+        });
+        return;
+    }
+    [self refreshInfoSpecifiers];
+    [self reloadSpecifiers];
 }
 
 - (void)viewWillAppear:(BOOL)arg1
 {
     [super viewWillAppear:arg1];
-    if (_lastKnownTheme != [[DOThemeManager sharedInstance] enabledTheme].key)
+    if (![_lastKnownTheme isEqualToString:[[DOThemeManager sharedInstance] enabledTheme].key])
     {
         [DOSceneDelegate relaunch];
         NSString *icon = [[DOThemeManager sharedInstance] enabledTheme].icon;
@@ -51,6 +79,9 @@
             });
         }
     }
+
+    [self refreshInfoSpecifiers];
+    [self reloadSpecifiers];
 }
 
 - (NSArray *)availableKernelExploitIdentifiers
@@ -115,12 +146,12 @@
 
 - (NSArray *)themeIdentifiers
 {
-    return [[DOThemeManager sharedInstance] getAvailableThemeKeys];
+    return [@[DOAutoThemeSelectionKey] arrayByAddingObjectsFromArray:[[DOThemeManager sharedInstance] getAvailableThemeKeys]];
 }
 
 - (NSArray *)themeNames
 {
-    return [[DOThemeManager sharedInstance] getAvailableThemeNames];
+    return [@[DOLocalizedString(@"Theme_Auto")] arrayByAddingObjectsFromArray:[[DOThemeManager sharedInstance] getAvailableThemeNames]];
 }
 
 - (NSArray *)jetsamOptionNumbers
@@ -156,7 +187,7 @@
         DOEnvironmentManager *envManager = [DOEnvironmentManager sharedManager];
         DOExploitManager *exploitManager = [DOExploitManager sharedManager];
 
-        NSNumber *buttonHeight = @(44);
+        NSNumber *buttonHeight = @(52);
         
         SEL defGetter = @selector(readPreferenceValue:);
         SEL defSetter = @selector(setPreferenceValue:specifier:);
@@ -366,9 +397,10 @@
         
         PSSpecifier *themingGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
         themingGroupSpecifier.name = DOLocalizedString(@"Section_Customization");
+        [themingGroupSpecifier setProperty:DOLocalizedString(@"Theme_Section_Footer") forKey:@"footerText"];
         [specifiers addObject:themingGroupSpecifier];
         
-        PSSpecifier *themeSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Theme") target:self set:defSetter get:defGetter detail:nil cell:PSLinkListCell edit:nil];
+        PSSpecifier *themeSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Theme") target:self set:@selector(setThemeSelection:specifier:) get:@selector(readThemeSelection:) detail:nil cell:PSLinkListCell edit:nil];
         themeSpecifier.detailControllerClass = [DOPSListItemsController class];
         [themeSpecifier setProperty:@YES forKey:@"enabled"];
         [themeSpecifier setProperty:@"theme" forKey:@"key"];
@@ -376,6 +408,45 @@
         [themeSpecifier setProperty:@"themeIdentifiers" forKey:@"valuesDataSource"];
         [themeSpecifier setProperty:@"themeNames" forKey:@"titlesDataSource"];
         [specifiers addObject:themeSpecifier];
+
+        self.activeThemeInfoSpecifier = [self infoSpecifierWithTitle:DOLocalizedString(@"Theme_Current") value:@"" identifier:@"activeThemeInfo"];
+        [specifiers addObject:self.activeThemeInfoSpecifier];
+
+        self.selectionModeInfoSpecifier = [self infoSpecifierWithTitle:DOLocalizedString(@"Theme_Mode") value:@"" identifier:@"selectionModeInfo"];
+        [specifiers addObject:self.selectionModeInfoSpecifier];
+
+        BOOL reduceMotionOn = [DODesignSystem isReduceMotionEnabled];
+
+        PSSpecifier *animationGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
+        animationGroupSpecifier.name = DOLocalizedString(@"Section_Animations");
+        [animationGroupSpecifier setProperty:DOLocalizedString(reduceMotionOn ? @"Animation_Footer_ReduceMotion_On" : @"Animation_Footer") forKey:@"footerText"];
+        [specifiers addObject:animationGroupSpecifier];
+
+        PSSpecifier *animationsEnabledSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Settings_Animations") target:self set:@selector(setAnimationsEnabled:specifier:) get:@selector(readAnimationsEnabled:) detail:nil cell:PSSwitchCell edit:nil];
+        [animationsEnabledSpecifier setProperty:@YES forKey:@"enabled"];
+        [animationsEnabledSpecifier setProperty:DOAnimationsPreferenceKey forKey:@"key"];
+        [animationsEnabledSpecifier setProperty:@YES forKey:@"default"];
+        [specifiers addObject:animationsEnabledSpecifier];
+
+        self.reduceMotionInfoSpecifier = [self infoSpecifierWithTitle:DOLocalizedString(@"Settings_Reduce_Motion") value:@"" identifier:@"reduceMotionInfo"];
+        [specifiers addObject:self.reduceMotionInfoSpecifier];
+
+        PSSpecifier *seasonalGroupSpecifier = [PSSpecifier emptyGroupSpecifier];
+        seasonalGroupSpecifier.name = DOLocalizedString(@"Section_Seasonal");
+        [seasonalGroupSpecifier setProperty:DOLocalizedString(@"Seasonal_Footer") forKey:@"footerText"];
+        [specifiers addObject:seasonalGroupSpecifier];
+
+        PSSpecifier *seasonalEffectsEnabledSpecifier = [PSSpecifier preferenceSpecifierNamed:DOLocalizedString(@"Settings_Seasonal_Effects") target:self set:@selector(setSeasonalEffectsEnabled:specifier:) get:@selector(readSeasonalEffectsEnabled:) detail:nil cell:PSSwitchCell edit:nil];
+        [seasonalEffectsEnabledSpecifier setProperty:@YES forKey:@"enabled"];
+        [seasonalEffectsEnabledSpecifier setProperty:DOSeasonalEffectsPreferenceKey forKey:@"key"];
+        [seasonalEffectsEnabledSpecifier setProperty:@YES forKey:@"default"];
+        [specifiers addObject:seasonalEffectsEnabledSpecifier];
+
+        self.currentSeasonInfoSpecifier = [self infoSpecifierWithTitle:DOLocalizedString(@"Seasonal_Current_Theme") value:@"" identifier:@"currentSeasonInfo"];
+        [specifiers addObject:self.currentSeasonInfoSpecifier];
+
+        self.nextTransitionInfoSpecifier = [self infoSpecifierWithTitle:DOLocalizedString(@"Seasonal_Next_Transition") value:@"" identifier:@"nextTransitionInfo"];
+        [specifiers addObject:self.nextTransitionInfoSpecifier];
 
         PSSpecifier *bootlogoGropSpecifier = [PSSpecifier emptyGroupSpecifier];
         bootlogoGropSpecifier.name = DOLocalizedString(@"Section_Boot_Logo");
@@ -408,17 +479,133 @@
             }
         }
 
+        [self refreshInfoSpecifiers];
         _specifiers = specifiers;
     }
     return _specifiers;
 }
 
+#pragma mark - Info helpers
+
+- (NSString *)displayNameForThemeKey:(NSString *)key
+{
+    if ([key isEqualToString:@"default"]) {
+        return DOLocalizedString(@"Theme_Normal");
+    }
+    if ([key isEqualToString:@"christmas"]) {
+        return DOLocalizedString(@"Theme_Christmas");
+    }
+    if ([key isEqualToString:@"tet"]) {
+        return DOLocalizedString(@"Theme_Tet");
+    }
+    DOTheme *theme = [[DOThemeManager sharedInstance] getThemeForKey:key];
+    return theme.name ?: DOLocalizedString(@"Theme_Normal");
+}
+
+- (PSSpecifier *)infoSpecifierWithTitle:(NSString *)title value:(NSString *)value identifier:(NSString *)identifier
+{
+    PSSpecifier *specifier = [PSSpecifier preferenceSpecifierNamed:title target:self set:nil get:nil detail:nil cell:PSStaticTextCell edit:nil];
+    [specifier setProperty:NSStringFromClass([DOGlassInfoCell class]) forKey:@"cellClass"];
+    [specifier setProperty:title forKey:@"infoTitle"];
+    [specifier setProperty:value ?: @"" forKey:@"infoValue"];
+    [specifier setProperty:@YES forKey:@"enabled"];
+    specifier.identifier = identifier;
+    return specifier;
+}
+
+- (NSString *)formattedTransitionDate:(NSDate *)date
+{
+    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+    formatter.locale = [NSLocale currentLocale];
+    NSTimeZone *tz = [NSTimeZone timeZoneWithName:@"Asia/Ho_Chi_Minh"];
+    if (!tz) {
+        tz = [NSTimeZone timeZoneForSecondsFromGMT:7 * 60 * 60];
+    }
+    formatter.timeZone = tz;
+    formatter.dateFormat = [NSDateFormatter dateFormatFromTemplate:@"MMMMd" options:0 locale:formatter.locale];
+    return [formatter stringFromDate:date] ?: @"";
+}
+
+- (void)refreshInfoSpecifiers
+{
+    DOThemeManager *themeManager = [DOThemeManager sharedInstance];
+    DOTheme *activeTheme = [themeManager enabledTheme];
+    NSDate *now = [NSDate date];
+
+    if (self.activeThemeInfoSpecifier) {
+        [self.activeThemeInfoSpecifier setProperty:[self displayNameForThemeKey:activeTheme.key] forKey:@"infoValue"];
+    }
+    if (self.selectionModeInfoSpecifier) {
+        NSString *mode = [themeManager isManualThemeSelection] ? DOLocalizedString(@"Theme_Mode_Manual") : DOLocalizedString(@"Theme_Mode_Automatic");
+        [self.selectionModeInfoSpecifier setProperty:mode forKey:@"infoValue"];
+    }
+
+    NSString *todayKey = [DOThemeManager automaticThemeKeyForDate:now];
+    if (self.currentSeasonInfoSpecifier) {
+        [self.currentSeasonInfoSpecifier setProperty:[self displayNameForThemeKey:todayKey] forKey:@"infoValue"];
+    }
+
+    if (self.nextTransitionInfoSpecifier) {
+        NSDictionary<NSString *, id> *transition = [DOThemeManager nextThemeTransitionAfterDate:now];
+        NSString *nextValue = DOLocalizedString(@"Seasonal_Next_None");
+        NSDate *transitionDate = (NSDate *)transition[@"date"];
+        NSString *transitionKey = (NSString *)transition[@"themeKey"];
+        if (transitionDate && transitionKey) {
+            NSString *fromName = [self displayNameForThemeKey:todayKey];
+            NSString *toName = [self displayNameForThemeKey:transitionKey];
+            nextValue = [NSString stringWithFormat:@"%@ → %@\n%@", fromName, toName, [self formattedTransitionDate:transitionDate]];
+        }
+        [self.nextTransitionInfoSpecifier setProperty:nextValue forKey:@"infoValue"];
+    }
+
+    if (self.reduceMotionInfoSpecifier) {
+        NSString *state = [DODesignSystem isReduceMotionEnabled] ? DOLocalizedString(@"State_On") : DOLocalizedString(@"State_Off");
+        [self.reduceMotionInfoSpecifier setProperty:state forKey:@"infoValue"];
+    }
+}
+
 #pragma mark - Getters & Setters
+
+- (id)readThemeSelection:(PSSpecifier *)specifier
+{
+    NSString *selection = [[DOThemeManager sharedInstance] themeSelectionKey];
+    if (![[self themeIdentifiers] containsObject:selection]) {
+        return [specifier propertyForKey:@"default"];
+    }
+    return selection;
+}
+
+- (void)setThemeSelection:(id)value specifier:(PSSpecifier *)specifier
+{
+    if ([value isKindOfClass:[NSString class]]) {
+        [[DOThemeManager sharedInstance] selectThemeKey:value];
+    }
+}
 
 - (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier
 {
     NSString *key = [specifier propertyForKey:@"key"];
     [[DOPreferenceManager sharedManager] setPreferenceValue:value forKey:key];
+}
+
+- (id)readAnimationsEnabled:(PSSpecifier *)specifier
+{
+    return @([DODesignSystem isAnimationsEnabled]);
+}
+
+- (void)setAnimationsEnabled:(id)value specifier:(PSSpecifier *)specifier
+{
+    [DODesignSystem setAnimationsEnabled:[(NSNumber *)value boolValue]];
+}
+
+- (id)readSeasonalEffectsEnabled:(PSSpecifier *)specifier
+{
+    return @([DODesignSystem isSeasonalEffectsEnabled]);
+}
+
+- (void)setSeasonalEffectsEnabled:(id)value specifier:(PSSpecifier *)specifier
+{
+    [DODesignSystem setSeasonalEffectsEnabled:[(NSNumber *)value boolValue]];
 }
 
 - (id)readPreferenceValue:(PSSpecifier*)specifier
@@ -637,12 +824,22 @@
         chosenImage = info[UIImagePickerControllerOriginalImage];
     }
 
+    if (!chosenImage || chosenImage.size.width <= 0.0 || chosenImage.size.height <= 0.0) {
+        [picker dismissViewControllerAnimated:YES completion:nil];
+        return;
+    }
+
     // Force correct the orientation
-    // For some reason without rerendering the image, the stored file will have a wrong orientation for photos taken with the camera‚
-    UIGraphicsBeginImageContextWithOptions(chosenImage.size, NO, 1.0);
-    [chosenImage drawInRect:CGRectMake(0,0, chosenImage.size.width, chosenImage.size.height)];
-    chosenImage = UIGraphicsGetImageFromCurrentImageContext();
-    UIGraphicsEndImageContext();
+    // For some reason without rerendering the image, the stored file will have a wrong orientation for photos taken with the camera
+    // UIGraphicsImageRenderer is iOS 10+; the old image-context API is deprecated in iOS 17.
+    UIImage *sourceImage = chosenImage;
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+    format.scale = 1.0;
+    format.opaque = NO;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:sourceImage.size format:format];
+    chosenImage = [renderer imageWithActions:^(UIGraphicsImageRendererContext *rendererContext) {
+        [sourceImage drawInRect:CGRectMake(0, 0, sourceImage.size.width, sourceImage.size.height)];
+    }];
 
     [UIImagePNGRepresentation(chosenImage) writeToFile:[DOUIManager sharedInstance].bootlogoPath atomically:YES];
 

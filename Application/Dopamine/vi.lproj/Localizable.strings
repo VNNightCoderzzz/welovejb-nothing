@@ -79,12 +79,38 @@
 "Button_Continue" = "Tiếp tục";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "Có nhiều ứng dụng với cùng một tên định danh \"%@\" được cài đặt trong thư mục ứng dụng của Dopamine (\"%@\"). Không thể tiếp tục.";
-"Duplicate_Apps_Error_User_App" = "Ứng dụng có tên định danh \"%@\" đã được cài đặt trong thư mục ứng dụng của Dopamine (\"%@\"), nhưng đồng thời cũng đã được cài đặt trên hệ thống. Không thể tiếp tục.";
-"Duplicate_Apps_Error_Icon_Cache" = "Ứng dụng có tên định danh \"%@\" đã được cài đặt trong thư mục ứng dụng của Dopamine (\"%@\"), nhưng lại được ghi bên trong icon cache với một đường dẫn khác (\"%@\"). Không thể tiếp tục.";
+"Duplicate_Apps_Error_Dopamine_App" = "Có nhiều ứng dụng với cùng một tên định danh \"%@\" được cài đặt trong thư mục ứng dụng của WeLoveJB (\"%@\"). Không thể tiếp tục.";
+
+"Duplicate_Apps_Error_User_App" = "Ứng dụng có tên định danh \"%@\" đã được cài đặt trong thư mục ứng dụng của WeLoveJB (\"%@\"), nhưng đồng thời cũng đã được cài đặt trên hệ thống. Không thể tiếp tục.";
+
+"Duplicate_Apps_Error_Icon_Cache" = "Ứng dụng có tên định danh \"%@\" đã được cài đặt trong thư mục ứng dụng của WeLoveJB (\"%@\"), nhưng lại được ghi bên trong icon cache với một đường dẫn khác (\"%@\"). Không thể tiếp tục.";
+
 
 // Settings Lists
 "Theme" = "Chủ đề";
+"Theme_Auto" = "Tự động (Theo mùa)";
+// Settings Redesign (Phase 11)
+"Section_Animations" = "Hiệu ứng chuyển động";
+"Section_Seasonal" = "Theo mùa";
+"Settings_Animations" = "Hiệu ứng chuyển động";
+"Settings_Seasonal_Effects" = "Hiệu ứng theo mùa";
+"Settings_Reduce_Motion" = "Giảm chuyển động";
+"State_On" = "Bật";
+"State_Off" = "Tắt";
+"Theme_Current" = "Chủ đề hiện tại";
+"Theme_Mode" = "Chế độ chọn";
+"Theme_Mode_Automatic" = "Tự động (Theo mùa)";
+"Theme_Mode_Manual" = "Thủ công";
+"Theme_Normal" = "Thường";
+"Theme_Christmas" = "Giáng sinh";
+"Theme_Tet" = "Tết Nguyên Đán";
+"Theme_Section_Footer" = "Tự động sẽ đổi theo lịch mùa. Thủ công sẽ giữ chủ đề bạn đã chọn.";
+"Seasonal_Current_Theme" = "Chủ đề theo mùa hôm nay";
+"Seasonal_Next_Transition" = "Lần đổi kế tiếp";
+"Seasonal_Next_None" = "Không có lịch đổi";
+"Seasonal_Footer" = "Lịch mùa dùng giờ Việt Nam (Asia/Ho_Chi_Minh). Chủ đề thủ công sẽ ghi đè chủ đề đang dùng cho đến khi bạn chọn Tự động.";
+"Animation_Footer" = "Bật hoặc tắt hiệu ứng chuyển động của giao diện.";
+"Animation_Footer_ReduceMotion_On" = "Giảm chuyển động đang bật. Hiệu ứng chuyển động sẽ tắt.";
 "Kernel Exploit" = "Lỗ hổng Kernel";
 "PPL Bypass" = "Lỗ hổng PPL";
 "SPTM Bypass" = "Lỗ hổng SPTM";
@@ -125,3 +151,7 @@
 "Status_Title_Select_Package_Managers" = "Chọn trình quản lý gói";
 "Select_Package_Managers_Install_Message" = "Nếu bạn không biết nên nhấn vào lựa chọn nào, hãy chọn Sileo (sẽ không bao giờ có Cydia cho bạn chọn)";
 "Continue" = "Tiếp tục";
+
+// Accessibility
+"Button_Back" = "Quay lại";
+"Hint_Jailbreak_Button" = "Bắt đầu jailbreak";

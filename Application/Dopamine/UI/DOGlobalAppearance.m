@@ -8,6 +8,7 @@
 #import "DOGlobalAppearance.h"
 #import <CoreGraphics/CoreGraphics.h>
 #import "DOThemeManager.h"
+#import "DODesignSystem.h"
 
 @implementation DOGlobalAppearance
 
@@ -21,7 +22,7 @@
     UIButtonConfiguration *configuration = [UIButtonConfiguration plainButtonConfiguration];
     configuration.imagePadding = 10;
     configuration.baseForegroundColor = [UIColor whiteColor];
-    configuration.titleLineBreakMode = NSLineBreakByClipping;
+    configuration.titleLineBreakMode = NSLineBreakByTruncatingTail;
 
     // IN DARK MODE, APPLE JUST ADDS WHITE WHEN A BUTTON IS HIGHLIGHTED WHEN IT'S SET UP VIA UIButtonConfiguration
     // UNFORTUNATELY THEY FORGOT ABOUT THE POSSIBILITY ABOUT THERE BEING A WHITE BUTTON, SO THOSE JUST DON'T SHOW ANY HIGHLIGHT COLOR
@@ -44,7 +45,7 @@
                 textAttributesM[NSForegroundColorAttributeName] = [[UIColor whiteColor] colorWithAlphaComponent:0.75];
             }
         }
-        // textAttributesM[NSFontAttributeName] = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
+        textAttributesM[NSFontAttributeName] = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleBody weight:UIFontWeightMedium maximumPointSize:26];
         return textAttributesM;
     };
     configuration.imageColorTransformer = ^UIColor * _Nonnull(UIColor * _Nonnull color) {
@@ -81,7 +82,7 @@
 + (NSAttributedString*)mainSubtitleString:(NSString*)string
 {
     return [[NSAttributedString alloc] initWithString:string attributes:@{
-        NSFontAttributeName: [UIFont systemFontOfSize:14 weight:UIFontWeightMedium],
+        NSFontAttributeName: [DODesignSystem scaledFontForTextStyle:UIFontTextStyleSubheadline weight:UIFontWeightMedium maximumPointSize:24],
         NSForegroundColorAttributeName: [UIColor whiteColor],
     }];
 }
@@ -89,8 +90,8 @@
 + (NSAttributedString*)secondarySubtitleString:(NSString*)string
 {
     return [[NSAttributedString alloc] initWithString:string attributes:@{
-        NSFontAttributeName: [UIFont systemFontOfSize:14 weight:UIFontWeightRegular],
-        NSForegroundColorAttributeName: [UIColor colorWithWhite:1 alpha:0.60],
+        NSFontAttributeName: [DODesignSystem scaledFontForTextStyle:UIFontTextStyleSubheadline weight:UIFontWeightRegular maximumPointSize:22],
+        NSForegroundColorAttributeName: [UIColor colorWithWhite:1 alpha:0.72],
     }];
 }
 
@@ -108,6 +109,11 @@
 {
     UIWindow *window = [[UIApplication sharedApplication] keyWindow];
     return window.frame.size.height < SE_PHONE_SIZE_CONST + 50;
+}
+
++ (CGFloat)minimumTouchTarget
+{
+    return UI_MIN_TOUCH_TARGET;
 }
 
 @end

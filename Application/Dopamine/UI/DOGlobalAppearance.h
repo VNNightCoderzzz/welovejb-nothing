@@ -22,6 +22,7 @@ NS_ASSUME_NONNULL_BEGIN
 #define UI_ACTION_HEIGHT_TINY 52
 
 #define SE_PHONE_SIZE_CONST 568
+#define UI_MIN_TOUCH_TARGET 44.0
 
 @interface DOGlobalAppearance : NSObject
 
@@ -34,6 +35,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (UIColor*)windowColorWithAlpha:(float)alpha;
 + (BOOL)isRTL;
 + (BOOL)isSmallDevice;
++ (CGFloat)minimumTouchTarget;
 
 @end
 

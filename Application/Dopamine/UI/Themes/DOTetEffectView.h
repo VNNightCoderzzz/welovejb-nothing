@@ -13,6 +13,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)startEffect;
 - (void)stopEffect;
+- (void)pauseAnimation;
+- (void)resumeAnimation;
 
 @end
 

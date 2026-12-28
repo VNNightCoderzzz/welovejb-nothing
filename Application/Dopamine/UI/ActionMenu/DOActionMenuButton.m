@@ -7,6 +7,7 @@
 
 #import "DOActionMenuButton.h"
 #import "DOGlobalAppearance.h"
+#import "DODesignSystem.h"
 
 @interface DOActionMenuButton () {
     UIView *_separator;
@@ -22,6 +23,8 @@
 {
     DOActionMenuButton *button = [DOActionMenuButton buttonWithConfiguration:[DOGlobalAppearance defaultButtonConfiguration] primaryAction:action];
     [button.titleLabel setAdjustsFontSizeToFitWidth:YES];
+    [button.titleLabel setMinimumScaleFactor:0.7];
+    [button.titleLabel setAdjustsFontForContentSizeCategory:YES];
     [button setContentHorizontalAlignment:UIControlContentHorizontalAlignmentLeft];
 
     if ([DOGlobalAppearance isRTL])
@@ -34,6 +37,8 @@
         UIImageView *chevronView = [[UIImageView alloc] initWithImage:chevronImage];
         chevronView.translatesAutoresizingMaskIntoConstraints = NO;
         chevronView.tintColor = [UIColor colorWithWhite:1 alpha:0.6];
+        chevronView.isAccessibilityElement = NO;
+        chevronView.accessibilityElementsHidden = YES;
         [button addSubview:chevronView];
         [NSLayoutConstraint activateConstraints:@[
             [chevronView.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-10],
@@ -43,8 +48,20 @@
 
     button.feedbackGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
     [button addTarget:button action:@selector(buttonPressed) forControlEvents:UIControlEventTouchUpInside];
+    [button addTarget:button action:@selector(buttonTouchDown) forControlEvents:UIControlEventTouchDown];
+    [button addTarget:button action:@selector(buttonTouchUp) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel | UIControlEventTouchDragExit];
 
     return button;
+}
+
+-(void)buttonTouchDown
+{
+    [DODesignSystem setView:self pressed:YES];
+}
+
+-(void)buttonTouchUp
+{
+    [DODesignSystem setView:self pressed:NO];
 }
 
 -(void)buttonPressed
@@ -64,6 +81,8 @@
         _separator.translatesAutoresizingMaskIntoConstraints = NO;
         _separator.layer.cornerRadius = 0.5;
         _separator.layer.masksToBounds = YES;
+        _separator.isAccessibilityElement = NO;
+        _separator.accessibilityElementsHidden = YES;
         [self addSubview:_separator];
         [NSLayoutConstraint activateConstraints:@[
             [_separator.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:10],

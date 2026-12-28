@@ -18,6 +18,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface DOPSListItemsController : PSListItemsController
 
++ (CGFloat)headerHeight;
 + (UIView *)makeHeader:(NSString *)title withTarget:(id)target;
 
 @end

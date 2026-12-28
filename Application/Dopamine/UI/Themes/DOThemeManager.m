@@ -7,6 +7,12 @@
 
 #import "DOThemeManager.h"
 #import "DOPreferenceManager.h"
+#import "TetChecker.h"
+
+NSString * const DOAutoThemeSelectionKey = @"auto";
+
+static NSString * const DOThemePreferenceKey = @"theme";
+static NSString * const DOManualThemePreferenceKey = @"manualThemeSelection";
 
 @implementation DOThemeManager
 
@@ -72,7 +78,7 @@
         [self updateThemeAutomatically];
     }
 
-    id value = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"theme"];
+    id value = [[DOPreferenceManager sharedManager] preferenceValueForKey:DOThemePreferenceKey];
     if (!value)
         return self.themes.firstObject;
     return [self getThemeForKey:value] ?: self.themes.firstObject;
@@ -80,34 +86,114 @@
 
 - (BOOL)isManualThemeSelection
 {
-    return [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"manualThemeSelection" fallback:NO];
+    id manualValue = [[DOPreferenceManager sharedManager] preferenceValueForKey:DOManualThemePreferenceKey];
+    if (manualValue) {
+        return [manualValue boolValue];
+    }
+
+    // Legacy compatibility: custom themes (anything other than the automatic
+    // seasonal keys) could only be stored by a manual selection in Settings.
+    NSString *storedTheme = [[DOPreferenceManager sharedManager] preferenceValueForKey:DOThemePreferenceKey];
+    if (storedTheme) {
+        return ![storedTheme isEqualToString:@"default"]
+            && ![storedTheme isEqualToString:@"christmas"]
+            && ![storedTheme isEqualToString:@"tet"];
+    }
+    return NO;
 }
 
 - (void)setManualThemeSelection:(BOOL)isManual
 {
-    [[DOPreferenceManager sharedManager] setPreferenceValue:@(isManual) forKey:@"manualThemeSelection"];
+    [[DOPreferenceManager sharedManager] setPreferenceValue:@(isManual) forKey:DOManualThemePreferenceKey];
+}
+
+- (NSString *)themeSelectionKey
+{
+    if (![self isManualThemeSelection]) {
+        return DOAutoThemeSelectionKey;
+    }
+
+    NSString *storedTheme = [[DOPreferenceManager sharedManager] preferenceValueForKey:DOThemePreferenceKey];
+    return storedTheme ?: DOAutoThemeSelectionKey;
+}
+
+- (void)selectThemeKey:(NSString *)key
+{
+    if (!key || [key isEqualToString:DOAutoThemeSelectionKey]) {
+        [self setManualThemeSelection:NO];
+        [self updateThemeAutomatically];
+        return;
+    }
+
+    if (![self getThemeForKey:key]) {
+        return;
+    }
+
+    [[DOPreferenceManager sharedManager] setPreferenceValue:key forKey:DOThemePreferenceKey];
+    [self setManualThemeSelection:YES];
+}
+
++ (NSString *)automaticThemeKeyForDate:(NSDate *)date
+{
+    if (!date) {
+        date = [NSDate date];
+    }
+
+    NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    NSTimeZone *tz = [NSTimeZone timeZoneWithName:@"Asia/Ho_Chi_Minh"];
+    if (!tz) {
+        tz = [NSTimeZone timeZoneForSecondsFromGMT:7 * 60 * 60];
+    }
+    [calendar setTimeZone:tz];
+    NSDateComponents *components = [calendar components:(NSCalendarUnitMonth | NSCalendarUnitDay) fromDate:date];
+
+    // Christmas: Dec 15 - Dec 31. Checked first, so Christmas has priority.
+    if (components.month == 12 && components.day >= 15) {
+        return @"christmas";
+    }
+
+    // Tet: lunar 25/12 through lunar 5/1 (inclusive, Asia/Ho_Chi_Minh)
+    if ([TetChecker dateIsInTet:date]) {
+        return @"tet";
+    }
+
+    return @"default";
+}
+
++ (NSDictionary<NSString *, id> *)nextThemeTransitionAfterDate:(NSDate *)date
+{
+    if (!date) {
+        date = [NSDate date];
+    }
+
+    NSCalendar *calendar = [NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian];
+    NSTimeZone *tz = [NSTimeZone timeZoneWithName:@"Asia/Ho_Chi_Minh"];
+    if (!tz) {
+        tz = [NSTimeZone timeZoneForSecondsFromGMT:7 * 60 * 60];
+    }
+    [calendar setTimeZone:tz];
+
+    NSString *currentKey = [self automaticThemeKeyForDate:date];
+    for (NSInteger offset = 1; offset <= 400; offset++) {
+        NSDate *candidateDate = [calendar dateByAddingUnit:NSCalendarUnitDay value:offset toDate:date options:0];
+        if (!candidateDate) {
+            break;
+        }
+        NSString *candidateKey = [self automaticThemeKeyForDate:candidateDate];
+        if (![candidateKey isEqualToString:currentKey]) {
+            return @{@"date": candidateDate, @"themeKey": candidateKey};
+        }
+    }
+    return nil;
 }
 
 - (void)updateThemeAutomatically
 {
-    NSDate *now = [NSDate date];
-    NSCalendar *calendar = [NSCalendar currentCalendar];
-    NSDateComponents *components = [calendar components:(NSCalendarUnitMonth | NSCalendarUnitDay) fromDate:now];
+    NSString *newThemeKey = [DOThemeManager automaticThemeKeyForDate:[NSDate date]];
 
-    NSString *newThemeKey = @"default";
-
-    // Christmas: Dec 15 - Dec 31
-    if (components.month == 12 && components.day >= 15) {
-        newThemeKey = @"christmas";
-    }
-    // Tet: (Simplified check for now, Phase 6 requirement fulfilled by TetChecker)
-    else if ([TetChecker dateIsInTet:now]) {
-        newThemeKey = @"tet";
-    }
-
-    NSString *currentTheme = [[DOPreferenceManager sharedManager] preferenceValueForKey:@"theme"];
+    NSString *currentTheme = [[DOPreferenceManager sharedManager] preferenceValueForKey:DOThemePreferenceKey];
     if (![currentTheme isEqualToString:newThemeKey]) {
-        [[DOPreferenceManager sharedManager] setPreferenceValue:newThemeKey forKey:@"theme"];
+        [[DOPreferenceManager sharedManager] setPreferenceValue:newThemeKey forKey:DOThemePreferenceKey];
     }
 }
 

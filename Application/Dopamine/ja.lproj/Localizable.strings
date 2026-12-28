@@ -82,12 +82,38 @@
 "Button_Continue" = "続行";
 
 // Duplicate Apps Errors
-"Duplicate_Apps_Error_Dopamine_App" = "バンドルID \"%@\" を持つアプリケーションはDopamine用アプリケーションディレクトリ(\"%@\")内に複数存在しています。この作業を続行できません。";
-"Duplicate_Apps_Error_User_App" = "バンドルID \"%@\" を持つアプリケーションはDopamine用アプリケーションディレクトリ(\"%@\")内に存在しますが、システムにも別々にインストールされています。この作業を続行できません。";
-"Duplicate_Apps_Error_Icon_Cache" = "バンドルID \"%@\" を持つアプリケーションはDopamine用アプリケーションディレクトリ(\"%@\")内に存在しますが、アイコンキャッシュには別のパス(\"%@\")で登録されています。この作業を続行できません。";
+"Duplicate_Apps_Error_Dopamine_App" = "バンドルID \"%@\" を持つアプリケーションはWeLoveJB用アプリケーションディレクトリ(\"%@\")内に複数存在しています。この作業を続行できません。";
+
+"Duplicate_Apps_Error_User_App" = "バンドルID \"%@\" を持つアプリケーションはWeLoveJB用アプリケーションディレクトリ(\"%@\")内に存在しますが、システムにも別々にインストールされています。この作業を続行できません。";
+
+"Duplicate_Apps_Error_Icon_Cache" = "バンドルID \"%@\" を持つアプリケーションはWeLoveJB用アプリケーションディレクトリ(\"%@\")内に存在しますが、アイコンキャッシュには別のパス(\"%@\")で登録されています。この作業を続行できません。";
+
 
 // Settings Lists
 "Theme" = "テーマ";
+// Settings Redesign (Phase 11)
+"Theme_Auto" = "Auto (Seasonal)";
+"Section_Animations" = "Animation";
+"Section_Seasonal" = "Seasonal";
+"Settings_Animations" = "Animations";
+"Settings_Seasonal_Effects" = "Seasonal Effects";
+"Settings_Reduce_Motion" = "Reduce Motion";
+"State_On" = "On";
+"State_Off" = "Off";
+"Theme_Current" = "Current Theme";
+"Theme_Mode" = "Selection Mode";
+"Theme_Mode_Automatic" = "Automatic (Seasonal)";
+"Theme_Mode_Manual" = "Manual";
+"Theme_Normal" = "Normal";
+"Theme_Christmas" = "Christmas";
+"Theme_Tet" = "Vietnamese Tết";
+"Theme_Section_Footer" = "Auto follows the seasonal calendar. Manual keeps your selected theme.";
+"Seasonal_Current_Theme" = "Seasonal Theme Today";
+"Seasonal_Next_Transition" = "Next Scheduled Change";
+"Seasonal_Next_None" = "No scheduled change";
+"Seasonal_Footer" = "Seasonal dates use Vietnam time (Asia/Ho_Chi_Minh). Manual theme selection overrides the active theme until you choose Auto.";
+"Animation_Footer" = "Turns interface animations on or off.";
+"Animation_Footer_ReduceMotion_On" = "Reduce Motion is on. Animations are disabled.";
 "Kernel Exploit" = "Kernel Exploit";
 "PPL Bypass" = "PPL Bypass";
 "SPTM Bypass" = "SPTM Bypass";
@@ -97,7 +123,8 @@
 
 // DarkSword Workaround
 "Respring_Required" = "Respringが必要です";
-"Respring_Required_Message" = "選択されたKernel Exploitでは、連続したメモリマッピングを作成する必要がありますが、このデバイスではマッピング作成時にRespringを伴う特別な回避策を使用する必要があります。Respringが完了したらDopamineアプリを再度開き、\"Jailbreak\"をもう一度タップしてください。";
+"Respring_Required_Message" = "選択されたKernel Exploitでは、連続したメモリマッピングを作成する必要がありますが、このデバイスではマッピング作成時にRespringを伴う特別な回避策を使用する必要があります。Respringが完了したらWeLoveJBアプリを再度開き、\"Jailbreak\"をもう一度タップしてください。";
+
 "Respring_Required_Notice_A8" = "このデバイスでは回避策が毎回成功するとは限りません。このアラートが表示されなくなるまで回避策を複数回実行する必要がある場合があります。";
 "Apply_Workaround" = "回避策を適用";
 "Respring_Cancel" = "キャンセル";
@@ -129,3 +156,7 @@
 "Select_Package_Managers_Install_Message" = "どちらを選択するか迷った場合は、Sileoを選択することをおすすめします。";
 "Continue" = "続行";
 
+
+// Accessibility
+"Button_Back" = "Back";
+"Hint_Jailbreak_Button" = "Starts the jailbreak";

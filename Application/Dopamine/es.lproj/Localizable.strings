@@ -83,12 +83,38 @@
 "Button_Continue" = "Continuar";
 
 // Errores de apps duplicadas
-"Duplicate_Apps_Error_Dopamine_App" = "Hay varias apps con el identificador \"%@\" dentro del directorio de aplicaciones de Dopamine (\"%@\"). No se puede continuar.";
-"Duplicate_Apps_Error_User_App" = "Las apps con los identificadores %@ existen en el directorio de aplicaciones de Dopamine (\"%@\") pero también están instaladas por separado en el sistema. No se puede continuar.";
-"Duplicate_Apps_Error_Icon_Cache" = "La app con el identificador \"%@\" existe en el directorio de aplicaciones de Dopamine (\"%@\") pero también está registrada en la caché de iconos con una ruta diferente (\"%@\"). No se puede continuar.";
+"Duplicate_Apps_Error_Dopamine_App" = "Hay varias apps con el identificador \"%@\" dentro del directorio de aplicaciones de WeLoveJB (\"%@\"). No se puede continuar.";
+
+"Duplicate_Apps_Error_User_App" = "Las apps con los identificadores %@ existen en el directorio de aplicaciones de WeLoveJB (\"%@\") pero también están instaladas por separado en el sistema. No se puede continuar.";
+
+"Duplicate_Apps_Error_Icon_Cache" = "La app con el identificador \"%@\" existe en el directorio de aplicaciones de WeLoveJB (\"%@\") pero también está registrada en la caché de iconos con una ruta diferente (\"%@\"). No se puede continuar.";
+
 
 // Listas de ajustes
 "Theme" = "Tema";
+// Settings Redesign (Phase 11)
+"Theme_Auto" = "Auto (Seasonal)";
+"Section_Animations" = "Animation";
+"Section_Seasonal" = "Seasonal";
+"Settings_Animations" = "Animations";
+"Settings_Seasonal_Effects" = "Seasonal Effects";
+"Settings_Reduce_Motion" = "Reduce Motion";
+"State_On" = "On";
+"State_Off" = "Off";
+"Theme_Current" = "Current Theme";
+"Theme_Mode" = "Selection Mode";
+"Theme_Mode_Automatic" = "Automatic (Seasonal)";
+"Theme_Mode_Manual" = "Manual";
+"Theme_Normal" = "Normal";
+"Theme_Christmas" = "Christmas";
+"Theme_Tet" = "Vietnamese Tết";
+"Theme_Section_Footer" = "Auto follows the seasonal calendar. Manual keeps your selected theme.";
+"Seasonal_Current_Theme" = "Seasonal Theme Today";
+"Seasonal_Next_Transition" = "Next Scheduled Change";
+"Seasonal_Next_None" = "No scheduled change";
+"Seasonal_Footer" = "Seasonal dates use Vietnam time (Asia/Ho_Chi_Minh). Manual theme selection overrides the active theme until you choose Auto.";
+"Animation_Footer" = "Turns interface animations on or off.";
+"Animation_Footer_ReduceMotion_On" = "Reduce Motion is on. Animations are disabled.";
 "Kernel Exploit" = "Exploit de kernel";
 "PPL Bypass" = "Bypass de PPL";
 "SPTM Bypass" = "Bypass de SPTM";
@@ -98,7 +124,8 @@
 
 // Solución alternativa DarkSword
 "Respring_Required" = "Se requiere respring";
-"Respring_Required_Message" = "El exploit de kernel seleccionado requiere crear un mapeo de memoria contiguo que, en este dispositivo, solo es posible mediante una solución especial que realiza un respring. Una vez completado el respring, vuelve a abrir la app Dopamine y pulsa \"Jailbreak\" de nuevo.";
+"Respring_Required_Message" = "El exploit de kernel seleccionado requiere crear un mapeo de memoria contiguo que, en este dispositivo, solo es posible mediante una solución especial que realiza un respring. Una vez completado el respring, vuelve a abrir la app WeLoveJB y pulsa \"Jailbreak\" de nuevo.";
+
 "Respring_Required_Notice_A8" = "En tu dispositivo, esta solución no funciona siempre y puede que tengas que aplicarla varias veces hasta que esta alerta deje de aparecer.";
 "Apply_Workaround" = "Aplicar solución";
 "Respring_Cancel" = "Cancelar";
@@ -129,3 +156,7 @@
 "Status_Title_Select_Package_Managers" = "Selecciona gestor(es) de paquetes";
 "Select_Package_Managers_Install_Message" = "Si no estás seguro de cuál elegir, selecciona Sileo";
 "Continue" = "Continuar";
+
+// Accessibility
+"Button_Back" = "Back";
+"Hint_Jailbreak_Button" = "Starts the jailbreak";

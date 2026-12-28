@@ -8,8 +8,9 @@
 #import "DOLyricsLogView.h"
 #import "DOProgressiveBlurView.h"
 #import "DOGlobalAppearance.h"
+#import "DODesignSystem.h"
 
-#define LOG_HEIGHT 40
+#define LOG_HEIGHT 44
 
 @implementation DOLyricsLogView
 
@@ -62,17 +63,23 @@
     DOLyricsLogItemView *itemView = [[DOLyricsLogItemView alloc] initWithString:log completedImage:_checkmarkImage failedImage:_exclamationMarkImage successImage:_unlockedImage];
     [self.stackView addArrangedSubview:itemView];
 
+    CGFloat itemHeight = MAX((CGFloat)LOG_HEIGHT, ceil(itemView.label.font.lineHeight) + 8.0);
     [NSLayoutConstraint activateConstraints:@[
         [itemView.leadingAnchor constraintEqualToAnchor:self.stackView.leadingAnchor],
         [itemView.trailingAnchor constraintEqualToAnchor:self.stackView.trailingAnchor],
-        [itemView.heightAnchor constraintEqualToConstant:LOG_HEIGHT]
+        [itemView.heightAnchor constraintEqualToConstant:itemHeight]
     ]];
 
     CGFloat currentTranslation = self.stackView.transform.ty;
-    [UIView animateWithDuration:0.3 animations:^{
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.3 animations:^{
+            itemView.alpha = 1;
+            self.stackView.transform = CGAffineTransformMakeTranslation(0, currentTranslation - itemHeight);
+        }];
+    } else {
         itemView.alpha = 1;
-        self.stackView.transform = CGAffineTransformMakeTranslation(0, currentTranslation - LOG_HEIGHT);
-    }];
+        self.stackView.transform = CGAffineTransformMakeTranslation(0, currentTranslation - itemHeight);
+    }
 }
 
 - (void)updateLog:(nonnull NSString *)log

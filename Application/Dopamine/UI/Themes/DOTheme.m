@@ -38,17 +38,46 @@
     return [UIColor colorWithRed:((CGFloat)((hexInt & 0xFF0000) >> 16))/255.0 green:((CGFloat)((hexInt & 0xFF00) >> 8))/255.0 blue:((CGFloat)(hexInt & 0xFF))/255.0 alpha:((CGFloat)((hexInt & 0xFF000000) >> 24))/255.0];
 }
 
+- (UIImage *)resolvedImageNamed:(NSString *)name
+{
+    if (name.length == 0) {
+        return nil;
+    }
+
+    UIImage *image = [UIImage imageNamed:name];
+    if (image) {
+        return image;
+    }
+
+    // Accept legacy names with a file extension (for example Background_Blue.jpg).
+    NSString *baseName = [name stringByDeletingPathExtension];
+    if (![baseName isEqualToString:name]) {
+        return [UIImage imageNamed:baseName];
+    }
+    return nil;
+}
+
 - (UIImage *)image
 {
-    if (_image == nil)
-        _image = [[UIImage imageNamed:self.imageName] imageWithBlur:self.blur];
+    if (_image == nil) {
+        UIImage *baseImage = [self resolvedImageNamed:self.imageName];
+        if (baseImage) {
+            _image = [baseImage imageWithBlur:self.blur];
+        }
+    }
     return _image;
 }
 
 - (UIImage *)generateBootLogo
 {
     UIImage *backgroundImage = [self image];
+    if (!backgroundImage) {
+        return nil;
+    }
     CGSize canvasSize = backgroundImage.size;
+    if (canvasSize.width <= 0.0 || canvasSize.height <= 0.0) {
+        return nil;
+    }
 
     UIImage *overlayImage = [UIImage imageNamed:@"DopamineLogo"];
 
@@ -56,15 +85,19 @@
     CGPoint overlayOrigin = CGPointMake((canvasSize.width - overlaySize.width) / 2.0,
                                         (canvasSize.height - overlaySize.height) / 2.0);
 
-    UIGraphicsBeginImageContextWithOptions(canvasSize, NO, backgroundImage.scale);
+    // UIGraphicsImageRenderer is iOS 10+; the old image-context API is deprecated in iOS 17.
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+    format.scale = backgroundImage.scale;
+    format.opaque = NO;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:canvasSize format:format];
+    UIImage *finalImage = [renderer imageWithActions:^(UIGraphicsImageRendererContext *rendererContext) {
+        [backgroundImage drawInRect:CGRectMake(0, 0, canvasSize.width, canvasSize.height)];
 
-    [backgroundImage drawInRect:CGRectMake(0, 0, canvasSize.width, canvasSize.height)];
-
-    // Render overlay (Dopamine Logo) in center of background for boot logo
-    [overlayImage drawInRect:CGRectMake(overlayOrigin.x, overlayOrigin.y, overlaySize.width, overlaySize.height)];
-
-    UIImage *finalImage = UIGraphicsGetImageFromCurrentImageContext();
-    UIGraphicsEndImageContext();
+        // Render the logo in the center of the background for the boot logo
+        if (overlayImage) {
+            [overlayImage drawInRect:CGRectMake(overlayOrigin.x, overlayOrigin.y, overlaySize.width, overlaySize.height)];
+        }
+    }];
 
     return finalImage;
 }

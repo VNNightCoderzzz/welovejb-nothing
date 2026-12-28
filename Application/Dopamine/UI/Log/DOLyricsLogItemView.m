@@ -6,6 +6,7 @@
 //
 
 #import "DOLyricsLogItemView.h"
+#import "DODesignSystem.h"
 
 @implementation DOLyricsLogItemView
 
@@ -18,7 +19,10 @@
         self.label.translatesAutoresizingMaskIntoConstraints = NO;
         self.label.text = string;
         self.label.textColor = [UIColor whiteColor];
-        self.label.font = [UIFont systemFontOfSize:20];
+        self.label.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleTitle3 weight:UIFontWeightRegular maximumPointSize:26];
+        self.label.adjustsFontForContentSizeCategory = YES;
+        self.label.adjustsFontSizeToFitWidth = YES;
+        self.label.minimumScaleFactor = 0.6;
         [self addSubview:self.label];
 
         self.loadingIndicator = [[DOLoadingIndicator alloc] init];
@@ -58,6 +62,8 @@
     imageView.translatesAutoresizingMaskIntoConstraints = NO;
     imageView.tintColor = [UIColor whiteColor];
     imageView.alpha = 0;
+    imageView.isAccessibilityElement = NO;
+    imageView.accessibilityElementsHidden = YES;
 
     [self addSubview:imageView];
     [NSLayoutConstraint activateConstraints:@[
@@ -65,14 +71,25 @@
         [imageView.centerXAnchor constraintEqualToAnchor:self.loadingIndicator.centerXAnchor],
     ]];
 
-    self.label.font = [UIFont systemFontOfSize:18];
+    self.label.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleHeadline weight:UIFontWeightRegular maximumPointSize:24];
+    self.label.adjustsFontForContentSizeCategory = YES;
 
-    [UIView animateWithDuration:0.2 animations:^{
+    // Stop the spinner: completed rows must not keep a hidden animation running.
+    [self.loadingIndicator stopAnimating];
+
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.2 animations:^{
+            self.alpha = 0.5;
+            self.loadingIndicator.alpha = 0;
+            imageView.alpha = 1;
+            self.transform = CGAffineTransformMakeTranslation(0, 0);
+        }];
+    } else {
         self.alpha = 0.5;
         self.loadingIndicator.alpha = 0;
         imageView.alpha = 1;
         self.transform = CGAffineTransformMakeTranslation(0, 0);
-    }];
+    }
 
     [self.feedbackGenerator impactOccurred];
 }
@@ -87,8 +104,9 @@
 
 - (void)setSuccess {
     [self completeWithImage:self.successImage];
+    UIImpactFeedbackGenerator *generator = self.feedbackGenerator;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        [self.feedbackGenerator impactOccurredWithIntensity:1];
+        [generator impactOccurredWithIntensity:1];
     });
 }
 

@@ -9,6 +9,7 @@
 #import "DOActionMenuButton.h"
 #import "DOGlobalAppearance.h"
 #import "DOThemeManager.h"
+#import "DODesignSystem.h"
 
 @implementation DOActionMenuView
 
@@ -41,9 +42,10 @@
     self.buttonsView.axis = UILayoutConstraintAxisVertical;
     self.buttonsView.translatesAutoresizingMaskIntoConstraints = NO;
 
-    int button_height = [DOGlobalAppearance isHomeButtonDevice] ? UI_ACTION_HEIGHT_HOME_BTN : UI_ACTION_HEIGHT;
+    CGFloat baseButtonHeight = [DOGlobalAppearance isHomeButtonDevice] ? UI_ACTION_HEIGHT_HOME_BTN : UI_ACTION_HEIGHT;
     if ([DOGlobalAppearance isSmallDevice])
-        button_height = UI_ACTION_HEIGHT_TINY;
+        baseButtonHeight = UI_ACTION_HEIGHT_TINY;
+    CGFloat button_height = MAX(UI_MIN_TOUCH_TARGET, ceil([DODesignSystem scaledValueForTextStyle:UIFontTextStyleBody baseValue:baseButtonHeight]));
 
     [self.actions enumerateObjectsUsingBlock:^(UIAction *action, NSUInteger idx, BOOL *stop) {
         DOActionMenuButton *button = [DOActionMenuButton buttonWithAction:action chevron:[self.delegate actionMenuShowsChevronForAction:action]];
@@ -74,7 +76,7 @@
     [self setUserInteractionEnabled:NO];
     CGAffineTransform transform = CGAffineTransformMakeTranslation(0, -75);
     transform = CGAffineTransformScale(transform, 0.6, 0.6);
-    [UIView animateWithDuration:0.3 delay:0.0 usingSpringWithDamping:0.9 initialSpringVelocity:2.0  options: UIViewAnimationOptionCurveEaseInOut animations:^{
+    [DODesignSystem animateWithSpringDuration:0.3 animations:^{
         [self setAlpha:0.0];
         [self setTransform:transform];
     } completion:nil];

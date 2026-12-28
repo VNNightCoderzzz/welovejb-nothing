@@ -9,6 +9,7 @@
 #import "DOUpdateCircleView.h"
 #import "DOActionMenuButton.h"
 #import "DOGlobalAppearance.h"
+#import "DODesignSystem.h"
 #import "DODownloadViewController.h"
 #import "DOUIManager.h"
 #import "DOEnvironmentManager.h"
@@ -44,28 +45,34 @@
 
     UILabel *title = [[UILabel alloc] init];
     title.text = DOLocalizedString(@"Title_Changelog");
-    title.font = [UIFont systemFontOfSize:24 weight:UIFontWeightMedium];
-    title.textColor = [UIColor colorWithWhite:1.0 alpha:1.0];
+    title.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleTitle2 weight:UIFontWeightMedium maximumPointSize:36];
+    title.adjustsFontForContentSizeCategory = YES;
+    title.numberOfLines = 0;
     title.textAlignment = NSTextAlignmentCenter;
+    title.textColor = [UIColor colorWithWhite:1.0 alpha:1.0];
     title.translatesAutoresizingMaskIntoConstraints = NO;
 
     [self.view addSubview:title];
 
     [NSLayoutConstraint activateConstraints:@[
         [title.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
-        [title.topAnchor constraintEqualToAnchor:self.view.topAnchor constant:20]
+        [title.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:12],
+        [title.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:20],
+        [title.trailingAnchor constraintLessThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-20]
     ]];
 
     self.changelogSuperview = [[UIView alloc] init];
     self.changelogSuperview.translatesAutoresizingMaskIntoConstraints = NO;
 
     self.changelog = [[UITextView alloc] init];
-    self.changelog.font = [UIFont systemFontOfSize:16];
+    self.changelog.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleBody weight:UIFontWeightRegular maximumPointSize:24];
+    self.changelog.adjustsFontForContentSizeCategory = YES;
     self.changelog.textColor = [UIColor colorWithWhite:1.0 alpha:1.0];
     self.changelog.backgroundColor = [UIColor clearColor];
     self.changelog.translatesAutoresizingMaskIntoConstraints = NO;
     self.changelog.editable = NO;
     self.changelog.textAlignment = NSTextAlignmentCenter;
+    self.changelog.contentInset = UIEdgeInsetsMake(0, 0, 80, 0);
     self.changelog.alpha = 0.7;
 
     NSMutableParagraphStyle * paragraphStyle = [[NSMutableParagraphStyle alloc] init];
@@ -76,9 +83,9 @@
 
     [NSLayoutConstraint activateConstraints:@[
         [self.changelogSuperview.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:20],
-        [self.changelogSuperview.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [self.changelogSuperview.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [self.changelogSuperview.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        [self.changelogSuperview.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:16],
+        [self.changelogSuperview.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-16],
+        [self.changelogSuperview.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor],
         [self.changelog.topAnchor constraintEqualToAnchor:self.changelogSuperview.topAnchor],
         [self.changelog.leadingAnchor constraintEqualToAnchor:self.changelogSuperview.leadingAnchor],
         [self.changelog.trailingAnchor constraintEqualToAnchor:self.changelogSuperview.trailingAnchor],
@@ -149,8 +156,10 @@
 
     [NSLayoutConstraint activateConstraints:@[
         [self.button.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
-        [self.button.heightAnchor constraintEqualToConstant:30],
-        [self.button.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:-20]
+        [self.button.heightAnchor constraintGreaterThanOrEqualToConstant:UI_MIN_TOUCH_TARGET],
+        [self.button.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-12],
+        [self.button.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:20],
+        [self.button.trailingAnchor constraintLessThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-20]
     ]];
 
 
@@ -175,7 +184,7 @@
 
     if (releases.count == 0)
     {
-        [changelogText appendAttributedString:[[NSAttributedString alloc] initWithString:DOLocalizedString(@"Changelog_Unavailable_Text") attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:18], NSForegroundColorAttributeName : [UIColor whiteColor], NSParagraphStyleAttributeName:paragraphStyle}]];
+        [changelogText appendAttributedString:[[NSAttributedString alloc] initWithString:DOLocalizedString(@"Changelog_Unavailable_Text") attributes:@{NSFontAttributeName: [DODesignSystem scaledFontForTextStyle:UIFontTextStyleBody weight:UIFontWeightRegular maximumPointSize:24], NSForegroundColorAttributeName : [UIColor whiteColor], NSParagraphStyleAttributeName:paragraphStyle}]];
         dispatch_async(dispatch_get_main_queue(), ^{
             self.changelog.attributedText = changelogText;
         });
@@ -186,7 +195,7 @@
         NSDictionary *release = (NSDictionary*)obj;
         NSString *name = release[@"name"];
         NSString *body = release[@"body"];
-        [changelogText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", name] attributes:@{NSFontAttributeName: [UIFont boldSystemFontOfSize:18], NSForegroundColorAttributeName : [UIColor whiteColor], NSParagraphStyleAttributeName:paragraphStyle}]];
+        [changelogText appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", name] attributes:@{NSFontAttributeName: [DODesignSystem scaledFontForTextStyle:UIFontTextStyleTitle3 weight:UIFontWeightBold maximumPointSize:30], NSForegroundColorAttributeName : [UIColor whiteColor], NSParagraphStyleAttributeName:paragraphStyle}]];
         [changelogText appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
         
         NSAttributedStringMarkdownParsingOptions *parsingOptions = [[NSAttributedStringMarkdownParsingOptions alloc] init];
@@ -195,7 +204,7 @@
 
         NSMutableAttributedString *markdownStringMut = [[NSAttributedString alloc] initWithMarkdownString:body options:parsingOptions baseURL:nil error:nil].mutableCopy;
         
-        [markdownStringMut addAttributes:@{NSFontAttributeName: [UIFont systemFontOfSize:16], NSForegroundColorAttributeName : [UIColor whiteColor], NSParagraphStyleAttributeName:paragraphStyle} range:NSMakeRange(0, markdownStringMut.length)];
+        [markdownStringMut addAttributes:@{NSFontAttributeName: [DODesignSystem scaledFontForTextStyle:UIFontTextStyleBody weight:UIFontWeightRegular maximumPointSize:24], NSForegroundColorAttributeName : [UIColor whiteColor], NSParagraphStyleAttributeName:paragraphStyle} range:NSMakeRange(0, markdownStringMut.length)];
 
         [changelogText appendAttributedString:markdownStringMut];
         

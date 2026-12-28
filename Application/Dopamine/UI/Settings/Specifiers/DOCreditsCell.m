@@ -7,8 +7,9 @@
 
 #import "DOCreditsCell.h"
 #import "DOGlobalAppearance.h"
+#import "DODesignSystem.h"
 
-#define CREDITS_CELL_HEIGHT 35
+#define CREDITS_CELL_HEIGHT 52
 
 @interface DOCreditsCellItem : UICollectionViewCell
 @property (nonatomic, strong) UILabel *label;
@@ -21,11 +22,17 @@
 {
     if (self = [super initWithFrame:frame])
     {
+        self.isAccessibilityElement = YES;
+        self.accessibilityTraits = UIAccessibilityTraitButton | UIAccessibilityTraitLink;
+
         self.label = [[UILabel alloc] init];
         self.label.translatesAutoresizingMaskIntoConstraints = NO;
-        self.label.font = [UIFont systemFontOfSize:14 weight:UIFontWeightRegular];
+        self.label.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleSubheadline weight:UIFontWeightRegular maximumPointSize:22];
+        self.label.adjustsFontForContentSizeCategory = YES;
+        self.label.adjustsFontSizeToFitWidth = YES;
+        self.label.minimumScaleFactor = 0.7;
         self.label.textColor = [UIColor whiteColor];
-        self.label.alpha = 0.65;
+        self.label.alpha = 0.75;
         self.label.textAlignment = NSTextAlignmentLeft;
 
         [self.contentView addSubview:self.label];
@@ -39,6 +46,8 @@
         UIImageView *chevronView = [[UIImageView alloc] initWithImage:chevronImage];
         chevronView.translatesAutoresizingMaskIntoConstraints = NO;
         chevronView.tintColor = [UIColor colorWithWhite:1 alpha:self.label.alpha];
+        chevronView.isAccessibilityElement = NO;
+        chevronView.accessibilityElementsHidden = YES;
         [self.contentView addSubview:chevronView];
         [NSLayoutConstraint activateConstraints:@[
             [chevronView.trailingAnchor constraintEqualToAnchor:self.label.trailingAnchor constant:17],
@@ -54,26 +63,35 @@
     self.alpha = 0.5;
 }
 
+- (void)restoreCellAlpha
+{
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.1 animations:^{
+            self.alpha = 1.0;
+        }];
+    } else {
+        self.alpha = 1.0;
+    }
+}
+
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
 {
-    [UIView animateWithDuration:0.1 animations:^{
-        self.alpha = 1.0;
-    }];
+    [self restoreCellAlpha];
     if (self.url)
         [[UIApplication sharedApplication] openURL:self.url options:@{} completionHandler:nil];
 }
 
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
 {
-    [UIView animateWithDuration:0.1 animations:^{
-        self.alpha = 1.0;
-    }];
+    [self restoreCellAlpha];
 }
 
 - (void)setName:(NSString*)name url:(NSURL*)url
 {
     self.label.text = name;
     self.url = url;
+    self.accessibilityLabel = name;
+    self.accessibilityHint = DOLocalizedString(@"Credits_Button_License");
 }
 
 @end

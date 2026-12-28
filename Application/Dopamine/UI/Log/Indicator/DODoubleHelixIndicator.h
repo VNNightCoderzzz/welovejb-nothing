@@ -11,6 +11,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface DODoubleHelixIndicator : UIView
 
+- (void)startAnimating;
+- (void)stopAnimating;
+
 @end
 
 NS_ASSUME_NONNULL_END

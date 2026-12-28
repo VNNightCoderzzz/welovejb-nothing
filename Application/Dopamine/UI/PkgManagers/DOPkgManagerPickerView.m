@@ -10,6 +10,7 @@
 #import "DOUIManager.h"
 #import "DOActionMenuButton.h"
 #import "DOGlobalAppearance.h"
+#import "DODesignSystem.h"
 
 @interface DOPkgManagerPickerView ()
 
@@ -58,7 +59,9 @@
         UILabel *title = [[UILabel alloc] init];
         title.text = DOLocalizedString(@"Status_Title_Select_Package_Managers");
         title.textColor = [UIColor whiteColor];
-        title.font = [UIFont systemFontOfSize:24 weight:UIFontWeightMedium];
+        title.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleTitle2 weight:UIFontWeightMedium maximumPointSize:34];
+        title.adjustsFontForContentSizeCategory = YES;
+        title.numberOfLines = 0;
         title.textAlignment = NSTextAlignmentCenter;
         title.translatesAutoresizingMaskIntoConstraints = NO;
 
@@ -66,15 +69,18 @@
 
         [NSLayoutConstraint activateConstraints:@[
             [title.centerXAnchor constraintEqualToAnchor:self.centerXAnchor],
-            [title.bottomAnchor constraintEqualToAnchor:switchStack.topAnchor constant:-30]
+            [title.bottomAnchor constraintEqualToAnchor:switchStack.topAnchor constant:-30],
+            [title.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.leadingAnchor constant:20],
+            [title.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-20]
         ]];
         
         UILabel *tooltip = [[UILabel alloc] init];
         tooltip.text = DOLocalizedString(@"Select_Package_Managers_Install_Message");
         tooltip.textColor = [UIColor colorWithWhite:1.0 alpha:0.5];
-        tooltip.font = [UIFont systemFontOfSize:14 weight:UIFontWeightRegular];
+        tooltip.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleFootnote weight:UIFontWeightRegular maximumPointSize:24];
+        tooltip.adjustsFontForContentSizeCategory = YES;
         tooltip.textAlignment = NSTextAlignmentCenter;
-        tooltip.numberOfLines = 3;
+        tooltip.numberOfLines = 0;
         tooltip.translatesAutoresizingMaskIntoConstraints = NO;
 
         [self addSubview:tooltip];
@@ -82,7 +88,8 @@
         [NSLayoutConstraint activateConstraints:@[
             [tooltip.centerXAnchor constraintEqualToAnchor:self.centerXAnchor],
             [tooltip.topAnchor constraintEqualToAnchor:switchStack.bottomAnchor constant:15],
-            [tooltip.widthAnchor constraintEqualToAnchor:switchStack.widthAnchor multiplier:1.25]
+            [tooltip.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.leadingAnchor constant:20],
+            [tooltip.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-20]
         ]];
         
         self.continueAction = [DOActionMenuButton buttonWithAction:[UIAction actionWithTitle:DOLocalizedString(@"Continue") image:[UIImage systemImageNamed:@"arrow.right" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"continue" handler:^(__kindof UIAction * _Nonnull action) {
@@ -96,8 +103,9 @@
         [self addSubview:self.continueAction];
 
         
+        CGFloat continueHeight = MAX(50.0, [DODesignSystem scaledValueForTextStyle:UIFontTextStyleHeadline baseValue:50.0]);
         [NSLayoutConstraint activateConstraints:@[
-            [self.continueAction.heightAnchor constraintEqualToConstant:50],
+            [self.continueAction.heightAnchor constraintGreaterThanOrEqualToConstant:continueHeight],
             [self.continueAction.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-PADDING_BTN_CONTINUE - ([DOGlobalAppearance isHomeButtonDevice] ? 0 : 10)],
             [self.continueAction.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:PADDING_BTN_CONTINUE],
             [self.continueAction.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-PADDING_BTN_CONTINUE]

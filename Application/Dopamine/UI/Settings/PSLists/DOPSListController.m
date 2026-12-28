@@ -7,6 +7,8 @@
 
 #import "DOPSListController.h"
 #import "DOThemeManager.h"
+#import "DOLiquidGlassView.h"
+#import "DODesignSystem.h"
 
 @interface DOPSListController ()
 
@@ -31,6 +33,19 @@
     vc.view.layer.cornerRadius = 16;
     vc.view.layer.masksToBounds = YES;
     vc.view.layer.cornerCurve = kCACornerCurveContinuous;
+
+    // One shared Liquid Glass panel behind the settings content.
+    // Background style uses blur only (no border, shadow or tint) to avoid heavy rendering.
+    NSInteger const glassPanelTag = 0x574C4A42; // 'WLJB'
+    if (vc.view && [vc.view viewWithTag:glassPanelTag] == nil) {
+        DOLiquidGlassView *glassView = [[DOLiquidGlassView alloc] initWithFrame:vc.view.bounds theme:theme.key style:DOLiquidGlassStyleBackground];
+        glassView.tag = glassPanelTag;
+        glassView.userInteractionEnabled = NO;
+        glassView.isAccessibilityElement = NO;
+        glassView.accessibilityElementsHidden = YES;
+        glassView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [vc.view insertSubview:glassView atIndex:0];
+    }
     
     if (@available(iOS 19.0, *)) {
         // Apple broke the method below by reimplementing some Preferences.framework classes in SwiftUI 🤮
@@ -48,7 +63,13 @@
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    _table.frame = CGRectMake(12, 5, self.view.bounds.size.width - 24, self.view.bounds.size.height - 10);
+    UIEdgeInsets safeInsets = self.view.safeAreaInsets;
+    CGFloat width = self.view.bounds.size.width - 24 - safeInsets.left - safeInsets.right;
+    CGFloat height = self.view.bounds.size.height - 10 - safeInsets.top - safeInsets.bottom;
+    CGRect tableFrame = CGRectMake(12 + safeInsets.left, 5 + safeInsets.top, MAX(0.0, width), MAX(0.0, height));
+    if (!CGRectEqualToRect(_table.frame, tableFrame)) {
+        _table.frame = tableFrame;
+    }
 }
 
 #pragma mark - Status Bar

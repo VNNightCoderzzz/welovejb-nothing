@@ -10,6 +10,7 @@
 #import "DOUIManager.h"
 #import "DOGlobalAppearance.h"
 #import "DOThemeManager.h"
+#import "DODesignSystem.h"
 
 @implementation DOJailbreakButton
 
@@ -18,11 +19,11 @@
     {
         // Apply liquid glass effect
         DOTheme *theme = [[DOThemeManager sharedInstance] enabledTheme];
-        if ([theme.key isEqualToString:@"default"]) {
-            [DODesignSystem applyLiquidGlassEffectToView:self];
+        if ([DODesignSystem isSeasonalThemeKey:theme.key]) {
+            [DODesignSystem applyLiquidGlassEffectToView:self themeKey:theme.key style:DOLiquidGlassStyleButton];
         } else {
             self.backgroundColor = [DOThemeManager menuColorWithAlpha:1.0];
-            self.layer.cornerRadius = 14;
+            self.layer.cornerRadius = [DODesignSystem cornerRadiusMedium];
             self.layer.masksToBounds = YES;
             self.layer.cornerCurve = kCACornerCurveContinuous;
         }
@@ -31,6 +32,8 @@
 
         self.button = [DOActionMenuButton buttonWithAction:actions chevron:NO];
         [self.button setContentHorizontalAlignment:UIControlContentHorizontalAlignmentCenter];
+        self.button.accessibilityLabel = actions.title;
+        self.button.accessibilityHint = DOLocalizedString(@"Hint_Jailbreak_Button");
         self.button.translatesAutoresizingMaskIntoConstraints = NO;
         [self addSubview:self.button];
 
@@ -55,27 +58,39 @@
     self.didExpand = TRUE;
 
     UIWindow *window = [[UIApplication sharedApplication] keyWindow];
+    BOOL animated = [DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled];
 
-    float topPadding = (window.frame.size.height * (1 - 0.74));
-    topPadding += 35;
-    
-    [self setupLog: topPadding];
-    [self setupPackageManagerPicker: topPadding];
+    [self setupLog];
+    [self setupPackageManagerPicker];
     
     [NSLayoutConstraint deactivateConstraints:constraints];
 
+    // Anchor the expanded view to the existing header instead of guessing
+    // the position from the window height. This works on home-button phones,
+    // notched phones and iPad.
+    NSLayoutConstraint *topConstraint;
+    UIView *referenceView = self.expandedTopReferenceView;
+    if (referenceView && referenceView.window == window) {
+        topConstraint = [self.topAnchor constraintEqualToAnchor:referenceView.bottomAnchor constant:34.0];
+    } else {
+        topConstraint = [self.topAnchor constraintEqualToAnchor:window.safeAreaLayoutGuide.topAnchor constant:120.0];
+    }
 
     [NSLayoutConstraint activateConstraints:@[
         [self.leadingAnchor constraintEqualToAnchor:window.leadingAnchor],
         [self.trailingAnchor constraintEqualToAnchor:window.trailingAnchor],
-        [self.topAnchor constraintEqualToAnchor:window.topAnchor constant:topPadding],
+        topConstraint,
         [self.bottomAnchor constraintEqualToAnchor:window.bottomAnchor constant:100] // slightly out of the screen to hide corners on i8
     ]];
     
     [self.button setUserInteractionEnabled:NO];
 
-    [UIView animateWithDuration: 0.2 animations:^{ [self.button setAlpha:0.0]; }];
-    [UIView animateWithDuration:0.75 delay:0.0 usingSpringWithDamping:0.9 initialSpringVelocity:2.0  options: UIViewAnimationOptionCurveEaseInOut animations:^{
+    if (animated) {
+        [UIView animateWithDuration: 0.2 animations:^{ [self.button setAlpha:0.0]; }];
+    } else {
+        [self.button setAlpha:0.0];
+    }
+    [DODesignSystem animateWithSpringDuration:0.75 animations:^{
         [window layoutIfNeeded];
         [self.button setAlpha:0.0];
     } completion:nil];
@@ -91,7 +106,7 @@
 
 }
 
-- (void)setupLog: (float)topPadding
+- (void)setupLog
 {
     UIWindow *window = [[UIApplication sharedApplication] keyWindow];
 
@@ -108,21 +123,27 @@
     [NSLayoutConstraint activateConstraints:@[
         [self.logView.leadingAnchor constraintEqualToAnchor:window.leadingAnchor],
         [self.logView.trailingAnchor constraintEqualToAnchor:window.trailingAnchor],
-        [self.logView.topAnchor constraintEqualToAnchor:window.topAnchor constant:topPadding],
+        [self.logView.topAnchor constraintEqualToAnchor:self.topAnchor],
         [self.logView.bottomAnchor constraintEqualToAnchor:window.bottomAnchor constant:0]
     ]];
 
     [window layoutIfNeeded];
 }
 
-- (void)setupPackageManagerPicker: (float)topPadding
+- (void)setupPackageManagerPicker
 {
     UIWindow *window = [[UIApplication sharedApplication] keyWindow];
 
     if ([[DOUIManager sharedInstance] enabledPackageManagerKeys].count > 0)
         return;
 
+    __block BOOL didContinue = NO;
     self.pkgManagerPickerView = [[DOPkgManagerPickerView alloc] initWithCallback:^(BOOL success) {
+        // Adapter guard: a second tap must not run the callback or unlock the mutex twice.
+        if (didContinue) {
+            return;
+        }
+        didContinue = YES;
         [self.pkgManagerPickerView removeFromSuperview];
         self.logView.hidden = NO;
         [self unlockMutex];
@@ -134,15 +155,19 @@
     [self addSubview:self.pkgManagerPickerView];
 
     [NSLayoutConstraint activateConstraints:@[
-       [self.pkgManagerPickerView.leadingAnchor constraintEqualToAnchor:window.leadingAnchor],
-       [self.pkgManagerPickerView.trailingAnchor constraintEqualToAnchor:window.trailingAnchor],
-       [self.pkgManagerPickerView.topAnchor constraintEqualToAnchor:window.topAnchor constant:topPadding],
-       [self.pkgManagerPickerView.bottomAnchor constraintEqualToAnchor:window.bottomAnchor constant:0]
+               [self.pkgManagerPickerView.leadingAnchor constraintEqualToAnchor:window.leadingAnchor],
+        [self.pkgManagerPickerView.trailingAnchor constraintEqualToAnchor:window.trailingAnchor],
+        [self.pkgManagerPickerView.topAnchor constraintEqualToAnchor:self.topAnchor],
+        [self.pkgManagerPickerView.bottomAnchor constraintEqualToAnchor:window.bottomAnchor constant:0]
     ]];
     
-    [UIView animateWithDuration:0.25 delay:0.25 options: UIViewAnimationOptionCurveEaseInOut animations:^{
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.25 delay:0.25 options: UIViewAnimationOptionCurveEaseInOut animations:^{
+            self.pkgManagerPickerView.alpha = 1.0;
+        } completion:nil];
+    } else {
         self.pkgManagerPickerView.alpha = 1.0;
-    } completion:nil];
+    }
 
     [window layoutIfNeeded];
 }
@@ -155,19 +180,28 @@
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     titleLabel.text = DOLocalizedString(@"Status_Title_Jailbreaking");
     titleLabel.textColor = [UIColor whiteColor];
-    titleLabel.font = [UIFont systemFontOfSize:18 weight:UIFontWeightRegular];
+    titleLabel.font = [DODesignSystem scaledFontForTextStyle:UIFontTextStyleHeadline weight:UIFontWeightRegular maximumPointSize:28];
+    titleLabel.adjustsFontForContentSizeCategory = YES;
+    titleLabel.numberOfLines = 0;
+    titleLabel.lineBreakMode = NSLineBreakByWordWrapping;
     titleLabel.textAlignment = NSTextAlignmentCenter;
     titleLabel.alpha = 0.0;
     [self addSubview:titleLabel];
 
     [NSLayoutConstraint activateConstraints:@[
-        [titleLabel.centerXAnchor constraintEqualToAnchor:window.centerXAnchor constant:20],
+        [titleLabel.centerXAnchor constraintEqualToAnchor:window.centerXAnchor],
         [titleLabel.topAnchor constraintEqualToAnchor:self.topAnchor constant:20],
+        [titleLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.leadingAnchor constant:56],
+        [titleLabel.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-20],
     ]];
 
-    [UIView animateWithDuration:0.2 animations:^{
+    if ([DODesignSystem isAnimationsEnabled] && ![DODesignSystem isReduceMotionEnabled]) {
+        [UIView animateWithDuration:0.2 animations:^{
+            titleLabel.alpha = 1.0;
+        }];
+    } else {
         titleLabel.alpha = 1.0;
-    }];
+    }
 
     DODoubleHelixIndicator *indicator = [[DODoubleHelixIndicator alloc] init];
     [self addSubview:indicator];
@@ -179,6 +213,12 @@
         [indicator.widthAnchor constraintEqualToConstant:30],
         [indicator.heightAnchor constraintEqualToConstant:12],
     ]];
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    // Create or refresh the shadow path only after layout gives valid bounds.
+    [DODesignSystem updateGlassShadowPathForView:self];
 }
 
 - (void)setEnabled:(BOOL)enabled
