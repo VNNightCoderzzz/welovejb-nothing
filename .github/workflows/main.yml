@@ -46,6 +46,7 @@ jobs:
             dir="$3"
             git clone --no-checkout "$url" "$dir"
             git -C "$dir" checkout "$ref"
+            git -C "$dir" submodule update --init --recursive
           }
           checkout_dep https://github.com/opa334/ChOma.git 7dccded6bc17081c08f5f5cdbd7a4b051543a825 BaseBin/ChOma
           checkout_dep https://github.com/opa334/XPF.git 9e12b8faa7444f6fe7f699aec6b6c96d151455d3 BaseBin/XPF

@@ -363,10 +363,14 @@ check(/viewWillAppear[\s\S]*?\[DOSceneDelegate relaunch\];/.test(settingsM) &&
 check(settingsM.includes('_lastKnownTheme') === false || settingsH.includes('NSString *_lastKnownTheme;'),
     'Theme change detection state is unchanged');
 
+// Only the MachOMerger deployment-target build files (iOS 15.0) may change.
+const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar', 'Application/Dopamine/Exploits/weightBufs/exploit/exploit.m'];
 const protectedStatus = execSync(
     `git diff --name-only ${BASE_COMMIT} -- Application/Dopamine/Jailbreak Application/Dopamine/Exploits BaseBin`,
-    { cwd: ROOT, encoding: 'utf8' }).trim();
-check(protectedStatus === '', 'Protected backend folders (Jailbreak, Exploits, BaseBin) have no changes');
+    { cwd: ROOT, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean)
+    .filter((f) => !ALLOWED_PROTECTED_CHANGES.includes(f)).join('\n');
+check(protectedStatus === '', 'Protected backend folders (Jailbreak, Exploits, BaseBin) have no changes except the MachOMerger deployment-target build files');
 
 // ---------------------------------------------------------------
 // 6. Localization

@@ -929,3 +929,10 @@ The Codemagic log for commit `28c5c45` shows these results before it was cut off
 - The user chose to build locally on macOS.
 - Reverted `BaseBin/MachOMerger/Package.swift`, `BaseBin/MachOMerger/Makefile`, `codemagic.yaml`, `Application/Dopamine/Exploits/weightBufs/exploit/exploit.m`, `BaseBin/tar` mode, and the four test allowlists to the exact state at `4cf857b` (before any build fix in Phase 14.2).
 - All 12 static suites pass again. No real build was run after this revert.
+
+### Phase 14.4 — GitHub Actions build fixes re-applied (2026-12-29)
+- GitHub Actions log on Xcode 26.6 / iPhoneOS 26.5 SDK failed at `BaseBin/XPF`: `src/xpf.c:16: fatal error: 'libvfs/vfs.h' file not found`.
+- Cause: workflow `checkout_dep` cloned pinned dependencies without their submodules, so XPF's `external/img4lib` was missing.
+- Fix: `.github/workflows/main.yml` now runs `git -C "$dir" submodule update --init --recursive` in `checkout_dep`.
+- Also re-applied the Xcode 26/27 build fixes that the workflow needs: MachOMerger iOS 15.0 deployment target and PatchfinderUtils manifest patch, `BaseBin/tar` executable mode, and the weightBufs `exploit.m` prototypes. Test allowlists restored.
+- Real GitHub Actions build after this change: not yet verified.

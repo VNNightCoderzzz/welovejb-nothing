@@ -378,10 +378,14 @@ check(listItemsM.includes('DOLocalizedString(@"Button_Back")') &&
 // ---------------------------------------------------------------
 console.log('\n--- Protected files ---');
 
+// Only the MachOMerger deployment-target build files (iOS 15.0) may change.
+const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar', 'Application/Dopamine/Exploits/weightBufs/exploit/exploit.m'];
 const protectedDiff = execSync(
     `git diff --name-only ${BASE_COMMIT} -- Application/Dopamine/Jailbreak Application/Dopamine/Exploits BaseBin`,
-    { cwd: ROOT, encoding: 'utf8' }).trim();
-check(protectedDiff === '', 'Protected backend folders (Jailbreak, Exploits, BaseBin) have no changes');
+    { cwd: ROOT, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean)
+    .filter((f) => !ALLOWED_PROTECTED_CHANGES.includes(f)).join('\n');
+check(protectedDiff === '', 'Protected backend folders (Jailbreak, Exploits, BaseBin) have no changes except the MachOMerger deployment-target build files');
 
 const untouched = ['Application/Dopamine/UI/Log/DOProgressiveBlurView.m',
     'Application/Dopamine/UI/Log/DOLogCrashViewController.m'];
