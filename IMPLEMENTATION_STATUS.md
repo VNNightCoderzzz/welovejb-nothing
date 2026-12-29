@@ -1,6 +1,6 @@
 # IMPLEMENTATION_STATUS.md
 
-## Current Phase: PHASE 14 — BUILD & TEST (pushed to GitHub; two CI runs cancelled by GitHub because no hosted macOS runner was acquired; no compile/link result yet)
+## Current Phase: PHASE 14 — BUILD & TEST (Codemagic build reaches BaseBin/MachOMerger; Xcode 27 iOS 15.0 deployment-target fix applied, waiting for Codemagic verification)
 
 ## Progress Summary
 - [x] PHASE 0 — PROJECT AUDIT
@@ -851,3 +851,30 @@ All exit 0 on the pushed tree: `test_animation_complete.js` 43 passed, `test_ani
 - The local and remote histories are unrelated; pulling or merging `3.x` into `master` (or the reverse) was not attempted and would need a deliberate decision to avoid overwriting remote work.
 - Known project limitations from Phase 14 remain: Tết table 2023-2030 only; Liquid Glass refraction is a gradient approximation; private APIs unverified; Dynamic Type/VoiceOver and the 34pt header gap not viewed on device; 24 locales use English fallback for newer keys.
 - No release, tag or beta was created. Phase 15 was not started.
+
+## Phase 14.2 — Xcode 27 SwiftPM Deployment Target Fix (MachOMerger) (2026-12-29)
+
+### Root cause
+- Codemagic build (Xcode 27.2) reaches `BaseBin/MachOMerger` and fails because some SwiftPM targets use `IPHONEOS_DEPLOYMENT_TARGET = 14.0`. Xcode 27 accepts iOS deployment targets from 15.0 only.
+- SwiftPM compiles each package with the deployment target from that package's own `Package.swift` (SE-0236). Two manifests declare iOS 14.0:
+  - `BaseBin/MachOMerger/Package.swift`: `.iOS(.v14)`. This sets 14.0 for the `MachOMerger` executable target. `BaseBin/MachOMerger/Makefile` also used `TARGET=arm64-apple-ios14.0` for `--triple` and `-target`.
+  - `PatchfinderUtils` (dependency `https://github.com/pinauten/PatchfinderUtils`, pinned in `Package.resolved` to `83647509e12001e8f42b2a5dc46b40977e12098b`): `.iOS(.v14)`. This sets 14.0 for its `CFastFind` and `PatchfinderUtils` targets.
+- `SwiftUtils` (`1d37faab...`) and `SwiftMachO` (`cbfb1886...`) declare no `platforms`. SwiftPM gives them the SDK default, which is iOS 15.0 on Xcode 27. They need no change.
+
+### Changes
+- `BaseBin/MachOMerger/Package.swift`: `.iOS(.v14)` -> `.iOS(.v15)`; `.macOS(.v11)` unchanged; targets, products and dependencies unchanged; `swift-tools-version: 5.7` unchanged.
+- `BaseBin/MachOMerger/Makefile`: iOS `TARGET` is now `arm64-apple-ios15.0`. Before `swift build`, the recipe runs `swift package resolve`, raises only `.iOS(.v14)` (or older) in the resolved `PatchfinderUtils` checkout manifest to `.iOS(.v15)`, and fails the build if any resolved checkout manifest still declares iOS below 15.0. MacOS build (`MACOS=1`) and all compiler/framework flags are unchanged.
+- `Tools/tests/test_ios_compatibility.js`: protected-folder check now allows only `BaseBin/MachOMerger/Package.swift` and `BaseBin/MachOMerger/Makefile`; added checks for the iOS 15.0 manifest, Makefile target and PatchfinderUtils patch step.
+- `Tools/tests/test_jailbreak_integration.js`, `Tools/tests/test_responsive_accessibility.js`, `Tools/tests/test_settings_redesign.js`: protected-folder checks allow only the two MachOMerger build files.
+- SwiftPM is not worked around with a global `-Xswiftc`/`IPHONEOS_DEPLOYMENT_TARGET` override; no dependency source or jailbreak/exploit logic changed.
+- `.github/workflows/main.yml` not changed (it uses the repository Makefiles).
+
+### Safety check for iOS 15.0
+- `MachOMerger` is a Mach-O merge tool that runs at build time; its sources use Foundation, `SwiftMachO`, `SwiftUtils`, `PatchfinderUtils` and `MachO` headers only. No iOS 14-only API, availability check or behavior was found. Raising a minimum deployment target only removes old-OS support; it does not change runtime behavior on iOS 15+.
+- `PatchfinderUtils` is used the same way. Its pinned manifest only declares iOS 14; no conditionally unavailable API is required by MachOMerger.
+
+### Static checks (2026-12-29)
+All exit 0: `test_ios_compatibility.js` 59 passed, `test_jailbreak_integration.js` 44 passed, `test_responsive_accessibility.js` 65 passed, `test_settings_redesign.js` 132 passed, plus the other 8 static suites unchanged (all pass); `node Tools/lunar/compute_tet_ranges.js` exit 0; `git diff --check` exit 0.
+
+### Codemagic verification
+- Not yet verified. Swift/Xcode cannot run on this Windows host, and no Codemagic API token or local Codemagic config (`codemagic.yaml`) exists in the repository or environment. The Codemagic build must be triggered again from the Codemagic UI after this commit is pushed.
