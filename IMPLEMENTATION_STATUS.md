@@ -902,3 +902,9 @@ The Codemagic log for commit `28c5c45` shows these results before it was cut off
 - MachOMerger: `swift package resolve` fetched SwiftUtils `1d37faa`, SwiftMachO `cbfb188` and PatchfinderUtils `8364750`; the Makefile patch and verification step ran; `swift build ... --triple arm64-apple-ios15.0` reported `[146/147] MachOMerger-product` and `Build complete! (14.14 sec)`. The new guard printed `MachOMerger minos=15.0` and `codesign -s - -f --entitlements MachOMerger.entitlements MachOMerger` completed. So the Xcode 27 SwiftPM deployment-target fix is verified in the real build: the resolved PatchfinderUtils manifest builds and the binary minimum iOS version is 15.0.
 - `libjailbreak`, `libroothider`, `idownloadd` (xcodebuild archive), `rootlesshooks`, `roothidehooks`, `jailbreakd` and other BaseBin targets compiled in the visible part.
 - Full build result: unknown. The pasted log ends before the final `Build WeLoveJB` step result. The build may still be running or may have failed after this point. No `.ipa`/`.tipa` artifact or architecture check output was visible yet.
+
+### Phase 14.2.3 — BaseBin/tar executable bit (2026-12-29)
+- Next Codemagic log: all BaseBin targets and `xcodebuild archive` for `idownloadd` succeeded (`** ARCHIVE SUCCEEDED **`), dyldhook dylibs were built and verified, then `BaseBin/Makefile` line 136 failed with `/bin/sh: ./tar: Permission denied`.
+- Root cause: `BaseBin/tar` (Mach-O universal binary, x86_64 + arm64) is tracked in Git with mode `100644`, so the checked-out file had no executable bit. The recipe runs `./tar`.
+- Fix: set mode `100755` for `BaseBin/tar` in Git (`git update-index --chmod=+x BaseBin/tar`). The file content is unchanged. The protected-folder allowlists in the four static test files now include `BaseBin/tar` for this mode-only change.
+- Full build after this fix: not yet verified. It must be checked in the Codemagic build for the next commit.

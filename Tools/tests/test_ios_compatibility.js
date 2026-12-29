@@ -84,7 +84,7 @@ check(/TARGETED_DEVICE_FAMILY = "1,2";/.test(pbx), 'TARGETED_DEVICE_FAMILY = "1,
 
 // Protected backend must not be modified. The only allowed BaseBin change is
 // the MachOMerger deployment-target fix (iOS 15.0) for Xcode 27 SwiftPM.
-const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile'];
+const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar'];
 const protectedDiff = execSync(
     `git diff --name-only ${BASE_COMMIT} -- Application/Dopamine/Jailbreak Application/Dopamine/Exploits BaseBin`,
     { cwd: ROOT, encoding: 'utf8' })
