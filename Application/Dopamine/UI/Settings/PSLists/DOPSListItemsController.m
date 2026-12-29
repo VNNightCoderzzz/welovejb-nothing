@@ -8,6 +8,8 @@
 #import "DOPSListItemsController.h"
 #import "DOPSListController.h"
 #import "DODesignSystem.h"
+#import "DOUIManager.h"
+#import "DOGlobalAppearance.h"
 
 @interface DOPSListItemsController ()
 

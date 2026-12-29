@@ -7,6 +7,7 @@
 
 #import "DOCreditsCell.h"
 #import "DOGlobalAppearance.h"
+#import "DOUIManager.h"
 #import "DODesignSystem.h"
 
 #define CREDITS_CELL_HEIGHT 52
