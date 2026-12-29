@@ -31,12 +31,19 @@ all: MachOMerger
 
 MachOMerger: .build/$(CONFIG)/MachOMerger FORCE
 	@cp .build/$(CONFIG)/MachOMerger MachOMerger
+	@minos=$$(xcrun vtool -show-build MachOMerger | awk '/minos/ {print $$2; exit}'); \
+	echo "MachOMerger minos=$$minos"; \
+	if [ -z "$$minos" ] || [ "$$(echo "$$minos" | awk -F. '{ print ($$1 >= 15) ? "ok" : "old" }')" != "ok" ]; then \
+		echo "error: MachOMerger minimum iOS version is '$$minos', expected 15.0 or newer"; \
+		exit 1; \
+	fi
 	codesign -s - -f $(ENTITLEMENTS_ARG) MachOMerger
 
 .build/$(CONFIG)/%: Sources/% FORCE
 	@echo Building MachOMerger
 	swift package resolve
 	perl -pi -e 's/\.iOS\(\.v1[0-4]\)/.iOS(.v15)/' $(PATCHFINDER_MANIFEST)
+	touch $(PATCHFINDER_MANIFEST)
 	@if grep -REq '\.iOS\(\.v1[0-4]\)' .build/checkouts/*/Package.swift; then \
 		echo "error: a SwiftPM dependency still declares an iOS deployment target below 15.0"; \
 		grep -REn '\.iOS\(\.v1[0-4]\)' .build/checkouts/*/Package.swift; \

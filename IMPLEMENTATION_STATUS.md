@@ -876,5 +876,7 @@ All exit 0 on the pushed tree: `test_animation_complete.js` 43 passed, `test_ani
 ### Static checks (2026-12-29)
 All exit 0: `test_ios_compatibility.js` 59 passed, `test_jailbreak_integration.js` 44 passed, `test_responsive_accessibility.js` 65 passed, `test_settings_redesign.js` 132 passed, plus the other 8 static suites unchanged (all pass); `node Tools/lunar/compute_tet_ranges.js` exit 0; `git diff --check` exit 0.
 
+- `BaseBin/MachOMerger/Makefile` also checks the built executable with `xcrun vtool -show-build` and fails if its `minos` (minimum iOS version) is below 15.0.
+
 ### Codemagic verification
-- Not yet verified. Swift/Xcode cannot run on this Windows host, and no Codemagic API token or local Codemagic config (`codemagic.yaml`) exists in the repository or environment. The Codemagic build must be triggered again from the Codemagic UI after this commit is pushed.
+- Not yet verified. Swift/Xcode cannot run on this Windows host. `codemagic.yaml` (added on `master` by commit `39108ba`/`31fed26`) runs `gmake -j... NIGHTLY=1`, which uses this MachOMerger Makefile, so the fix applies to Codemagic. The Codemagic API returned HTTP 401 without a token, and no Codemagic API token exists in the environment, so the build result must be read from the Codemagic UI.
