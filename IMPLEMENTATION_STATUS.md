@@ -894,3 +894,11 @@ The first Codemagic build of `7de1276` failed with two causes:
 
 - Local check of the new perl substitution on a copy of the upstream manifest syntax: tools-version line becomes `// swift-tools-version:5.5` and `.iOS(.v14)` becomes `.iOS(.v15)` (verified with local perl).
 - Real Codemagic build after this follow-up: not yet verified. It must be checked in the Codemagic UI for commit after this change.
+
+### Phase 14.2.2 — Codemagic build 2 log evidence (2026-12-29)
+The Codemagic log for commit `28c5c45` shows these results before it was cut off:
+
+- XPF: submodule checkout worked. `clang ... external/img4lib/libvfs/vfs_enc.c ...` compiled and `ldid -S output/ios/libxpf.dylib` ran. The earlier `'libvfs/vfs.h' file not found` error is gone.
+- MachOMerger: `swift package resolve` fetched SwiftUtils `1d37faa`, SwiftMachO `cbfb188` and PatchfinderUtils `8364750`; the Makefile patch and verification step ran; `swift build ... --triple arm64-apple-ios15.0` reported `[146/147] MachOMerger-product` and `Build complete! (14.14 sec)`. The new guard printed `MachOMerger minos=15.0` and `codesign -s - -f --entitlements MachOMerger.entitlements MachOMerger` completed. So the Xcode 27 SwiftPM deployment-target fix is verified in the real build: the resolved PatchfinderUtils manifest builds and the binary minimum iOS version is 15.0.
+- `libjailbreak`, `libroothider`, `idownloadd` (xcodebuild archive), `rootlesshooks`, `roothidehooks`, `jailbreakd` and other BaseBin targets compiled in the visible part.
+- Full build result: unknown. The pasted log ends before the final `Build WeLoveJB` step result. The build may still be running or may have failed after this point. No `.ipa`/`.tipa` artifact or architecture check output was visible yet.
