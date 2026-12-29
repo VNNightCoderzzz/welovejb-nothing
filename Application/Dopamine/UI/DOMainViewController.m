@@ -19,6 +19,7 @@
 
 #import "DOLiquidGlassView.h"
 #import "DODesignSystem.h"
+#import "DOThemeManager.h"
 #import "DOSnowEffectView.h"
 #import "DOTetEffectView.h"
 
