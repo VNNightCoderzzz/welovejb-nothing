@@ -908,3 +908,4 @@ The Codemagic log for commit `28c5c45` shows these results before it was cut off
 - Root cause: `BaseBin/tar` (Mach-O universal binary, x86_64 + arm64) is tracked in Git with mode `100644`, so the checked-out file had no executable bit. The recipe runs `./tar`.
 - Fix: set mode `100755` for `BaseBin/tar` in Git (`git update-index --chmod=+x BaseBin/tar`). The file content is unchanged. The protected-folder allowlists in the four static test files now include `BaseBin/tar` for this mode-only change.
 - Full build after this fix: not yet verified. It must be checked in the Codemagic build for the next commit.
+- Follow-up: the same `./tar: Permission denied` was reported again. `origin/master` already stores `BaseBin/tar` as `100755` at `9b715a8`, so that log was from an earlier commit. `codemagic.yaml` now also runs `chmod +x BaseBin/tar` before `gmake` to protect against a checkout that drops the bit.

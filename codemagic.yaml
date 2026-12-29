@@ -181,6 +181,9 @@ workflows:
           SHASH="$(git rev-parse --short HEAD)"
           printf 'ctime=%s\nctimestamp=%s\nshorthash=%s\n' "$T2" "$TS" "$SHASH" >> build-environment.txt
 
+          # BaseBin/Makefile runs ./tar; make sure the bit is set even if the checkout drops it.
+          chmod +x BaseBin/tar
+
           gmake -j"$(sysctl -n hw.logicalcpu)" NIGHTLY=1 2>&1 | tee build.log
 
           APP_VERSION="$(cat ./BaseBin/_external/basebin/.version)-$(cat ./BaseBin/_external/basebin/.version-roothide)"
