@@ -918,3 +918,9 @@ The Codemagic log for commit `28c5c45` shows these results before it was cut off
   `extern kern_return_t _kernelrpc_mach_port_insert_right_trap(mach_port_name_t task, mach_port_name_t name, mach_port_name_t poly, mach_msg_type_name_t polyPoly);`
   No exploit logic, control flow or values changed. The four static test allowlists now include this file.
 - Real Codemagic build after this change: not yet verified. If another compile error appears in `exploit.m`, its exact `error:` line is needed.
+
+### Phase 14.2.5 — weightBufs exploit.m, second implicit declaration (2026-12-29)
+- Codemagic log for `45ded02`: `exploit.m` still had 1 error (plus 5 warnings, including deprecated `NSString.cString`). The error line was not in the pasted text.
+- Analysis: `do_send_ane_request()` calls `prepare_sendRequest()` before its definition, and no header declares it. Clang 21 treats this implicit declaration as an error.
+- Change: added one prototype after `#include "exploit.h"`: `H11ANEProgramRequestArgsStruct * prepare_sendRequest(H11ANESharedEventsStruct *ev, u64 program_handle);`. No exploit logic changed.
+- Real Codemagic build after this change: not yet verified.
