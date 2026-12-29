@@ -20,17 +20,35 @@ workflows:
     scripts:
       - name: Record build environment
         script: |
-          set -euo pipefail
+          # Codemagic may omit optional variables; do not use `set -u` here.
+          set -eo pipefail
+
+          echo "===== Xcode ====="
           xcodebuild -version
+
+          echo "===== iPhoneOS SDK ====="
           xcrun --sdk iphoneos --show-sdk-path
           xcrun --sdk iphoneos --show-sdk-version
+
+          echo "===== Clang ====="
           clang --version
+
+          echo "===== Runner ====="
           uname -a
+
           {
-            echo "commit=$CM_COMMIT"
-            echo "branch=$CM_BRANCH"
-            echo "workflow=$CM_WORKFLOW_ID"
-          } > build-environment.txt
+            echo "commit=${CM_COMMIT:-unknown}"
+            echo "branch=${CM_BRANCH:-unknown}"
+            echo "workflow_id=${CM_WORKFLOW_ID:-unknown}"
+            echo "build_id=${CM_BUILD_ID:-unknown}"
+            echo "build_number=${BUILD_NUMBER:-unknown}"
+            echo "machine_arch=$(uname -m)"
+            echo "xcode_version=$(xcodebuild -version | tr '\n' ' ')"
+            echo "iphoneos_sdk_version=$(xcrun --sdk iphoneos --show-sdk-version)"
+            echo "iphoneos_sdk_path=$(xcrun --sdk iphoneos --show-sdk-path)"
+            echo "clang_version=$(clang --version | head -n 1)"
+            echo "runner=$(uname -a)"
+          } | tee build-environment.txt
 
       - name: Install Homebrew tools
         script: |
