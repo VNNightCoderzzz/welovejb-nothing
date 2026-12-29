@@ -82,28 +82,11 @@ check(infoPlist.includes('<key>UIDeviceFamily</key>') || /TARGETED_DEVICE_FAMILY
     'iPhone and iPad device families are unchanged');
 check(/TARGETED_DEVICE_FAMILY = "1,2";/.test(pbx), 'TARGETED_DEVICE_FAMILY = "1,2" is kept');
 
-// Protected backend must not be modified. The only allowed BaseBin change is
-// the MachOMerger deployment-target fix (iOS 15.0) for Xcode 27 SwiftPM.
-const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar', 'Application/Dopamine/Exploits/weightBufs/exploit/exploit.m'];
+// Protected backend must not be modified.
 const protectedDiff = execSync(
     `git diff --name-only ${BASE_COMMIT} -- Application/Dopamine/Jailbreak Application/Dopamine/Exploits BaseBin`,
-    { cwd: ROOT, encoding: 'utf8' })
-    .split(/\r?\n/).filter(Boolean)
-    .filter((f) => !ALLOWED_PROTECTED_CHANGES.includes(f)).join('\n');
-check(protectedDiff === '', 'Protected backend folders (Jailbreak, Exploits, BaseBin) have no changes except the MachOMerger deployment-target build files');
-
-// MachOMerger must build with iOS 15.0 so Xcode 27 SwiftPM accepts it.
-const mergerPkg = read(path.join(ROOT, 'BaseBin', 'MachOMerger', 'Package.swift'));
-const mergerMk = read(path.join(ROOT, 'BaseBin', 'MachOMerger', 'Makefile'));
-check(mergerPkg.includes('.iOS(.v15)') && !/\.iOS\(\.v1[0-4]\)/.test(mergerPkg),
-    'MachOMerger Package.swift declares iOS 15.0 and no older iOS target');
-check(mergerMk.includes('TARGET=arm64-apple-ios15.0') && !mergerMk.includes('ios14.0'),
-    'MachOMerger Makefile targets arm64-apple-ios15.0');
-check(mergerMk.includes('Package.resolved') && mergerMk.includes('PatchfinderUtils/Package.swift') &&
-      mergerMk.includes('swift package resolve'),
-    'MachOMerger Makefile raises the pinned PatchfinderUtils manifest (iOS 14 -> 15) after resolve');
-check(mergerMk.includes('D__DARWIN_OPAQUE_ARM_THREAD_STATE64') && mergerMk.includes('arm64-apple-ios15.0'),
-    'MachOMerger keeps its arm64 build flags and frameworks');
+    { cwd: ROOT, encoding: 'utf8' }).trim();
+check(protectedDiff === '', 'Protected backend folders (Jailbreak, Exploits, BaseBin) have no changes');
 
 // ---------------------------------------------------------------
 // 2. API availability: no iOS 16+ / 26-only API unguarded

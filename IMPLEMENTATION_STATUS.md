@@ -924,3 +924,8 @@ The Codemagic log for commit `28c5c45` shows these results before it was cut off
 - Analysis: `do_send_ane_request()` calls `prepare_sendRequest()` before its definition, and no header declares it. Clang 21 treats this implicit declaration as an error.
 - Change: added one prototype after `#include "exploit.h"`: `H11ANEProgramRequestArgsStruct * prepare_sendRequest(H11ANESharedEventsStruct *ev, u64 program_handle);`. No exploit logic changed.
 - Real Codemagic build after this change: not yet verified.
+
+### Phase 14.3 — build fixes reverted at user request (2026-12-29)
+- The user chose to build locally on macOS.
+- Reverted `BaseBin/MachOMerger/Package.swift`, `BaseBin/MachOMerger/Makefile`, `codemagic.yaml`, `Application/Dopamine/Exploits/weightBufs/exploit/exploit.m`, `BaseBin/tar` mode, and the four test allowlists to the exact state at `4cf857b` (before any build fix in Phase 14.2).
+- All 12 static suites pass again. No real build was run after this revert.

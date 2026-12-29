@@ -128,7 +128,6 @@ workflows:
             fi
             git clone --no-checkout "$url" "$dir"
             git -C "$dir" checkout --detach "$ref"
-            git -C "$dir" submodule update --init --recursive
           }
 
           checkout_dep https://github.com/opa334/ChOma.git 7dccded6bc17081c08f5f5cdbd7a4b051543a825 BaseBin/ChOma
@@ -180,9 +179,6 @@ workflows:
           TS="$(date -j -f "%Y%m%d_%H%M%S" "$T2" +%s)"
           SHASH="$(git rev-parse --short HEAD)"
           printf 'ctime=%s\nctimestamp=%s\nshorthash=%s\n' "$T2" "$TS" "$SHASH" >> build-environment.txt
-
-          # BaseBin/Makefile runs ./tar; make sure the bit is set even if the checkout drops it.
-          chmod +x BaseBin/tar
 
           gmake -j"$(sysctl -n hw.logicalcpu)" NIGHTLY=1 2>&1 | tee build.log
 
