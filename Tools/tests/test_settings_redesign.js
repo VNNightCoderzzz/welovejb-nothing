@@ -364,7 +364,7 @@ check(settingsM.includes('_lastKnownTheme') === false || settingsH.includes('NSS
     'Theme change detection state is unchanged');
 
 // Only the MachOMerger deployment-target build files (iOS 15.0) may change.
-const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar'];
+const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar', 'Application/Dopamine/Exploits/weightBufs/exploit/exploit.m'];
 const protectedStatus = execSync(
     `git diff --name-only ${BASE_COMMIT} -- Application/Dopamine/Jailbreak Application/Dopamine/Exploits BaseBin`,
     { cwd: ROOT, encoding: 'utf8' })

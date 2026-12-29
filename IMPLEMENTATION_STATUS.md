@@ -909,3 +909,12 @@ The Codemagic log for commit `28c5c45` shows these results before it was cut off
 - Fix: set mode `100755` for `BaseBin/tar` in Git (`git update-index --chmod=+x BaseBin/tar`). The file content is unchanged. The protected-folder allowlists in the four static test files now include `BaseBin/tar` for this mode-only change.
 - Full build after this fix: not yet verified. It must be checked in the Codemagic build for the next commit.
 - Follow-up: the same `./tar: Permission denied` was reported again. `origin/master` already stores `BaseBin/tar` as `100755` at `9b715a8`, so that log was from an earlier commit. `codemagic.yaml` now also runs `chmod +x BaseBin/tar` before `gmake` to protect against a checkout that drops the bit.
+
+### Phase 14.2.4 — Application build: weightBufs exploit.m (2026-12-29)
+- Next Codemagic log (commit `0b110ab`): BaseBin completed (including `basebin.tar`), Packages built, and the Application `xcodebuild` reached the exploit targets. The build then failed at `CompileC ... weightBufs.build/.../arm64/exploit.o ... weightBufs/exploit/exploit.m` (`** BUILD FAILED **`, 1 failed compile command). The pasted log does not include the error line itself.
+- Analysis: `exploit.m` calls `_kernelrpc_mach_port_allocate_trap` and `_kernelrpc_mach_port_insert_right_trap` in `sr()`, but no header declares them. Clang in Xcode 27 treats an implicit function declaration as an error. No other function used by `exploit.m` lacks a declaration in its headers.
+- Change: added only two `extern` prototypes after `#include "exploit.h"` in `Application/Dopamine/Exploits/weightBufs/exploit/exploit.m`:
+  `extern kern_return_t _kernelrpc_mach_port_allocate_trap(mach_port_name_t task, mach_port_right_t right, mach_port_name_t *name);`
+  `extern kern_return_t _kernelrpc_mach_port_insert_right_trap(mach_port_name_t task, mach_port_name_t name, mach_port_name_t poly, mach_msg_type_name_t polyPoly);`
+  No exploit logic, control flow or values changed. The four static test allowlists now include this file.
+- Real Codemagic build after this change: not yet verified. If another compile error appears in `exploit.m`, its exact `error:` line is needed.

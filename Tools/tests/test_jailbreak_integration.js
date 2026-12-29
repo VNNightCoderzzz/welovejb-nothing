@@ -66,7 +66,7 @@ console.log('--- Protected backend ---');
 // The only allowed protected change is the MachOMerger deployment-target fix
 // (iOS 15.0) needed for Xcode 27 SwiftPM; no jailbreak exploit or BaseBin
 // logic file may change.
-const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar'];
+const ALLOWED_PROTECTED_CHANGES = ['BaseBin/MachOMerger/Package.swift', 'BaseBin/MachOMerger/Makefile', 'BaseBin/tar', 'Application/Dopamine/Exploits/weightBufs/exploit/exploit.m'];
 let protectedDiff = '';
 try {
     protectedDiff = execSync(`git diff --name-only ${BASE_COMMIT} -- Application/Dopamine/Jailbreak Application/Dopamine/Exploits BaseBin`, { cwd: ROOT, encoding: 'utf8' })
