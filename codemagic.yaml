@@ -1,0 +1,222 @@
+workflows:
+  welovejb-ios:
+    name: Build WeLoveJB IPA/TIPA
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+
+    environment:
+      xcode: latest
+
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: '*'
+          include: true
+          source: true
+      cancel_previous_builds: true
+
+    scripts:
+      - name: Record build environment
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun --sdk iphoneos --show-sdk-version
+          clang --version
+          uname -a
+          {
+            echo "commit=$CM_COMMIT"
+            echo "branch=$CM_BRANCH"
+            echo "workflow=$CM_WORKFLOW_ID"
+          } > build-environment.txt
+
+      - name: Install Homebrew tools
+        script: |
+          set -euo pipefail
+          brew update
+          brew install make gnu-sed coreutils findutils openssl libarchive zstd
+          export PATH="$(brew --prefix make)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix findutils)/libexec/gnubin:$PATH"
+
+      - name: Bootstrap Procursus and install packages
+        script: |
+          set -euo pipefail
+
+          # Reproduce the relevant setup performed by dhinakg/procursus-action.
+          # Select the matching native bootstrap for the Codemagic Mac architecture.
+          case "$(uname -m)" in
+            arm64)
+              BOOTSTRAP_URL="https://apt.procurs.us/bootstraps/big_sur/bootstrap-darwin-arm64.tar.zst"
+              ;;
+            x86_64)
+              BOOTSTRAP_URL="https://apt.procurs.us/bootstraps/big_sur/bootstrap-darwin-amd64.tar.zst"
+              ;;
+            *)
+              echo "Unsupported macOS runner architecture: $(uname -m)"
+              exit 1
+              ;;
+          esac
+
+          if [ ! -e /opt/procursus/.procursus_strapped ]; then
+            curl -fL "$BOOTSTRAP_URL" -o "$CM_BUILD_DIR/procursus-bootstrap.tar.zst"
+            zstd -d "$CM_BUILD_DIR/procursus-bootstrap.tar.zst" -o "$CM_BUILD_DIR/procursus-bootstrap.tar"
+            sudo tar -xpkf "$CM_BUILD_DIR/procursus-bootstrap.tar" -C /
+          fi
+
+          export PATH="/opt/procursus/games:/opt/procursus/sbin:/opt/procursus/bin:/opt/procursus/local/sbin:/opt/procursus/local/bin:$PATH"
+          export CPATH="${CPATH:-}:/opt/procursus/include"
+          export LIBRARY_PATH="${LIBRARY_PATH:-}:/opt/procursus/lib"
+
+          test -x /opt/procursus/bin/apt-get
+
+          # Procursus apt expects its dedicated unprivileged _apt account.
+          if ! id _apt >/dev/null 2>&1; then
+            APT_UID="$(dscl . -list /Users UniqueID | awk '{print $2}' | sort -ugr | awk '$1 < 499 {print $1 + 1; exit}')"
+            if [ -z "$APT_UID" ]; then
+              echo "Could not allocate a UID for the Procursus _apt user."
+              exit 1
+            fi
+            sudo dscl . -create /Users/_apt UserShell /usr/bin/false
+            sudo dscl . -create /Users/_apt NFSHomeDirectory /var/empty
+            sudo dscl . -create /Users/_apt PrimaryGroupID -1
+            sudo dscl . -create /Users/_apt UniqueID "$APT_UID"
+            sudo dscl . -create /Users/_apt RealName "APT Sandbox User"
+          fi
+
+          printf 'Types: deb\nURIs: https://apt.procurs.us\nSuites: big_sur\nComponents: main\n' \
+            | sudo tee /opt/procursus/etc/apt/sources.list.d/procursus.sources >/dev/null
+
+          sudo env DEBIAN_FRONTEND=noninteractive /opt/procursus/bin/apt-get -y update
+          sudo env DEBIAN_FRONTEND=noninteractive /opt/procursus/bin/apt-get -y --allow-downgrades \
+            -o Dpkg::Options::="--force-confdef" \
+            -o Dpkg::Options::="--force-confnew" dist-upgrade
+          sudo env DEBIAN_FRONTEND=noninteractive /opt/procursus/bin/apt-get install -y \
+            ldid findutils sed coreutils make
+
+          test -x /opt/procursus/bin/ldid
+          test -x /opt/procursus/bin/gmake || test -x /opt/procursus/bin/make
+
+      - name: Check out pinned build dependencies
+        script: |
+          set -euo pipefail
+          checkout_dep() {
+            url="$1"
+            ref="$2"
+            dir="$3"
+            if [ -e "$dir" ]; then
+              echo "ERROR: dependency destination already exists: $dir"
+              exit 1
+            fi
+            git clone --no-checkout "$url" "$dir"
+            git -C "$dir" checkout --detach "$ref"
+          }
+
+          checkout_dep https://github.com/opa334/ChOma.git 7dccded6bc17081c08f5f5cdbd7a4b051543a825 BaseBin/ChOma
+          checkout_dep https://github.com/opa334/XPF.git 9e12b8faa7444f6fe7f699aec6b6c96d151455d3 BaseBin/XPF
+          checkout_dep https://github.com/opa334/opainject.git 0068566501f3ddd04830f1ef0f1b74a8d1512281 BaseBin/opainject
+          checkout_dep https://github.com/opa334/litehook.git 4f062946a964575694878130acecb7c990baba38 BaseBin/_external/modules/litehook
+
+      - name: Install THEOS and iOS SDK
+        script: |
+          set -euo pipefail
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$(brew --prefix make)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
+          export BASEDIR="$CM_BUILD_DIR"
+          export THEOS="$BASEDIR/theos"
+          mkdir -p "$THEOS"
+
+          curl -fsSL https://raw.githubusercontent.com/roothide/theos/master/bin/install-theos -o install-theos.sh
+          gsed -E '/^\s*get_theos\s*$/,+1 s/^(\s*)(get_sdks)\s*$/\1mkdir -p ${THEOS}\/sdks\n\1touch ${THEOS}\/sdks\/sdk\n\1\2/g' -i install-theos.sh
+          bash install-theos.sh
+
+          curl -fL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz \
+            --output "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+          xz -d "$THEOS/sdks/iPhoneOS16.5.sdk.tar.xz"
+          tar -xf "$THEOS/sdks/iPhoneOS16.5.sdk.tar" -C "$THEOS/sdks"
+          rm "$THEOS/sdks/iPhoneOS16.5.sdk.tar"
+
+      - name: Build and install trustcache
+        script: |
+          set -euo pipefail
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:$(brew --prefix make)/libexec/gnubin:$PATH"
+          git clone https://github.com/CRKatri/trustcache "$CM_BUILD_DIR/trustcache"
+          cd "$CM_BUILD_DIR/trustcache"
+          export CFLAGS="${CFLAGS:-} -I$(brew --prefix openssl)/include -arch arm64"
+          export LDFLAGS="${LDFLAGS:-} -L$(brew --prefix openssl)/lib -arch arm64"
+          gmake -j"$(sysctl -n hw.logicalcpu)" OPENSSL=1
+          sudo mkdir -p /opt/procursus/bin
+          sudo cp trustcache /opt/procursus/bin/
+
+      - name: Build WeLoveJB
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          export PATH="/opt/procursus/bin:/opt/procursus/sbin:/opt/procursus/games:$(brew --prefix make)/libexec/gnubin:$(brew --prefix gnu-sed)/libexec/gnubin:$PATH"
+          export CPATH="${CPATH:-}:/opt/procursus/include"
+          export LIBRARY_PATH="${LIBRARY_PATH:-}:/opt/procursus/lib"
+          export BASEDIR="$CM_BUILD_DIR"
+          export THEOS="$BASEDIR/theos"
+
+          T2="$(TZ=UTC-2 date +'%Y%m%d_%H%M%S')"
+          TS="$(date -j -f "%Y%m%d_%H%M%S" "$T2" +%s)"
+          SHASH="$(git rev-parse --short HEAD)"
+          printf 'ctime=%s\nctimestamp=%s\nshorthash=%s\n' "$T2" "$TS" "$SHASH" >> build-environment.txt
+
+          gmake -j"$(sysctl -n hw.logicalcpu)" NIGHTLY=1 2>&1 | tee build.log
+
+          APP_VERSION="$(cat ./BaseBin/_external/basebin/.version)-$(cat ./BaseBin/_external/basebin/.version-roothide)"
+          VERSION="(${APP_VERSION}-${SHASH})-$(TZ=UTC git show -s --date=format-local:'%Y.%m.%d-%Z-%H.%M.%S' --format='%cd' HEAD)"
+
+          IPA_SOURCE="./Application/Dopamine-roothide-${APP_VERSION}.ipa"
+          TIPA_SOURCE="./Application/Dopamine-roothide-${APP_VERSION}.tipa"
+          test -f "$IPA_SOURCE"
+          test -f "$TIPA_SOURCE"
+
+          mv "$IPA_SOURCE" "./Application/WeLoveJB-${VERSION}.ipa"
+          mv "$TIPA_SOURCE" "./Application/WeLoveJB-${VERSION}.tipa"
+          printf 'version=%s\n' "$VERSION" >> build-environment.txt
+          printf '%s\n' "$VERSION" > build-version.txt
+
+      - name: Verify architectures
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          APP_BIN="Application/build/Build/Products/Debug-iphoneos/Dopamine.app/Dopamine"
+
+          if [ ! -f "$APP_BIN" ]; then
+            echo "ERROR: Built app binary not found: $APP_BIN"
+            exit 1
+          fi
+
+          APP_ARCHS="$(lipo -archs "$APP_BIN")"
+          echo "Application architectures: $APP_ARCHS"
+          for arch in arm64 arm64e; do
+            case " $APP_ARCHS " in
+              *" $arch "*) ;;
+              *)
+                echo "ERROR: Application binary is missing $arch (found: $APP_ARCHS)"
+                exit 1
+                ;;
+            esac
+          done
+
+          for lib in libjailbreak.dylib libroothider.dylib libchoma.dylib libxpf.dylib; do
+            LIB_PATH="BaseBin/.build/$lib"
+            if [ ! -f "$LIB_PATH" ]; then
+              echo "ERROR: Expected library not found: $LIB_PATH"
+              exit 1
+            fi
+            LIB_ARCHS="$(lipo -archs "$LIB_PATH")"
+            echo "$lib architectures: $LIB_ARCHS"
+          done
+
+          VERSION="$(cat build-version.txt)"
+          ls -lh "Application/WeLoveJB-${VERSION}.ipa" "Application/WeLoveJB-${VERSION}.tipa" \
+            | tee -a build-environment.txt
+
+    artifacts:
+      - Application/WeLoveJB-*.ipa
+      - Application/WeLoveJB-*.tipa
+      - build.log
+      - build-environment.txt
+      - build-version.txt
