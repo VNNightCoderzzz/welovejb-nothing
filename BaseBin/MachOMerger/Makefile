@@ -42,7 +42,7 @@ MachOMerger: .build/$(CONFIG)/MachOMerger FORCE
 .build/$(CONFIG)/%: Sources/% FORCE
 	@echo Building MachOMerger
 	swift package resolve
-	perl -pi -e 's/\.iOS\(\.v1[0-4]\)/.iOS(.v15)/' $(PATCHFINDER_MANIFEST)
+	perl -pi -e 's/\.iOS\(\.v1[0-4]\)/.iOS(.v15)/g; s/^(\/\/\s*swift-tools-version:)5\.[0-4]\b/$${1}5.5/' $(PATCHFINDER_MANIFEST)
 	touch $(PATCHFINDER_MANIFEST)
 	@if grep -REq '\.iOS\(\.v1[0-4]\)' .build/checkouts/*/Package.swift; then \
 		echo "error: a SwiftPM dependency still declares an iOS deployment target below 15.0"; \

@@ -880,3 +880,17 @@ All exit 0: `test_ios_compatibility.js` 59 passed, `test_jailbreak_integration.j
 
 ### Codemagic verification
 - Not yet verified. Swift/Xcode cannot run on this Windows host. `codemagic.yaml` (added on `master` by commit `39108ba`/`31fed26`) runs `gmake -j... NIGHTLY=1`, which uses this MachOMerger Makefile, so the fix applies to Codemagic. The Codemagic API returned HTTP 401 without a token, and no Codemagic API token exists in the environment, so the build result must be read from the Codemagic UI.
+
+### Phase 14.2.1 — Codemagic build 1 log follow-up (2026-12-29)
+The first Codemagic build of `7de1276` failed with two causes:
+
+1. `PatchfinderUtils` manifest error: `'v15' is unavailable` in `.iOS(.v15)`.
+   - Root cause: `PatchfinderUtils/Package.swift` declares `swift-tools-version:5.3`, and `PackageDescription` only offers `.iOS(.v15)` from tools version 5.5 (note: `'v15' was introduced in PackageDescription 5.5`). The earlier patch changed the version value but not the manifest tools version.
+   - Fix in `BaseBin/MachOMerger/Makefile`: after `swift package resolve`, the recipe now also raises `swift-tools-version:5.x` (x <= 4) in the resolved `PatchfinderUtils` checkout to `5.5`, and raises all `.iOS(.v1[0-4])` entries to `.iOS(.v15)` (global flag). No change to `Package.swift` tools version (already 5.7), to dependency source code, or to any compiler flag. macOS build unchanged.
+
+2. `XPF` error: `src/xpf.c:16: fatal error: 'libvfs/vfs.h' file not found`.
+   - Root cause: `codemagic.yaml` checks out `https://github.com/opa334/XPF.git` at pinned `9e12b8f` with `git clone --no-checkout` + `checkout --detach` but does not fetch its submodules. XPF's `Makefile` compiles `external/img4lib/**` and includes `external/img4lib/libvfs/vfs.h`, which is a submodule directory and was empty.
+   - Fix in `codemagic.yaml`: `checkout_dep` now runs `git -C "$dir" submodule update --init --recursive` after checkout, for all four pinned dependencies (ChOma, XPF, opainject, litehook).
+
+- Local check of the new perl substitution on a copy of the upstream manifest syntax: tools-version line becomes `// swift-tools-version:5.5` and `.iOS(.v14)` becomes `.iOS(.v15)` (verified with local perl).
+- Real Codemagic build after this follow-up: not yet verified. It must be checked in the Codemagic UI for commit after this change.
